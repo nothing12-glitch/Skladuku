@@ -38,4 +38,35 @@ class AppSettings extends ChangeNotifier {
     }
     return total;
   }
+
+  int get levelsDone {
+    var n = 0;
+    for (final loc in locations) {
+      for (final lv in loc.levels) {
+        if (getLevelStars(lv.id) > 0) n++;
+      }
+    }
+    return n;
+  }
+
+  int get gamesPlayed => _p.getInt('gamesPlayed') ?? 0;
+  void addGamePlayed() { _p.setInt('gamesPlayed', gamesPlayed + 1); notifyListeners(); }
+
+  int get perfectRounds => _p.getInt('perfectRounds') ?? 0;
+  void addPerfectRound() { _p.setInt('perfectRounds', perfectRounds + 1); notifyListeners(); }
+
+  int get memoryWins => _p.getInt('memoryWins') ?? 0;
+  void addMemoryWin() { _p.setInt('memoryWins', memoryWins + 1); notifyListeners(); }
+
+  int get memorySmartWins => _p.getInt('memorySmartWins') ?? 0;
+  void addMemorySmartWin() { _p.setInt('memorySmartWins', memorySmartWins + 1); notifyListeners(); }
+
+  int get syllablesHeard => _p.getInt('syllablesHeard') ?? 0;
+  void addSyllablesHeard(int n) { _p.setInt('syllablesHeard', syllablesHeard + n); notifyListeners(); }
+
+  List<String> get seenAchievements => _p.getStringList('seenAchievements') ?? const [];
+  void markAchievementsSeen(Iterable<String> ids) {
+    _p.setStringList('seenAchievements', {...seenAchievements, ...ids}.toList());
+    notifyListeners();
+  }
 }
