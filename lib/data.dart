@@ -25,7 +25,6 @@ class Word {
   int get level => syllables.length >= 3 ? 3 : syllables.length;
 }
 
-// Локації на мапі
 class Location {
   const Location(this.id, this.emoji, this.name, this.levels);
   final int id;
@@ -34,13 +33,12 @@ class Location {
   final List<Level> levels;
 }
 
-// Рівень = конкретна гра
 class Level {
   const Level(this.id, this.emoji, this.name, this.type, this.words);
   final int id;
   final String emoji;
   final String name;
-  final String type; // 'table', 'words', 'game'
+  final String type; // 'table', 'words', 'game', 'memory'
   final List<Word> words;
 }
 
@@ -73,7 +71,7 @@ const words = <Word>[
   Word(['ло', 'хи', 'на'], '🫐'), Word(['па', 'пу', 'га'], '🦜'),
 ];
 
-// Мапа пригод: 6 локацій × 3 рівні = 18 рівнів
+// Мапа пригод: 6 локацій × 4 рівні = 24 рівні
 const locations = <Location>[
   Location(1, '🌳', 'Ліс А', [
     Level(1, '🧩', 'Таблиця А', 'table', []),
@@ -83,6 +81,7 @@ const locations = <Location>[
     Level(3, '🎮', 'Збери слово', 'game', [
       Word(['ма', 'ма'], '👩'), Word(['ка', 'ша'], '🥣'),
     ]),
+    Level(19, '🃏', 'Меморі', 'memory', []),
   ]),
   Location(2, '🌊', 'Океан О', [
     Level(4, '🧩', 'Таблиця О', 'table', []),
@@ -92,6 +91,7 @@ const locations = <Location>[
     Level(6, '🎮', 'Збери слово', 'game', [
       Word(['во', 'да'], '💧'), Word(['мо', 'ло', 'ко'], '🥛'),
     ]),
+    Level(20, '🃏', 'Меморі', 'memory', []),
   ]),
   Location(3, '⛰️', 'Гори У', [
     Level(7, '🧩', 'Таблиця У', 'table', []),
@@ -101,6 +101,7 @@ const locations = <Location>[
     Level(9, '🎮', 'Збери слово', 'game', [
       Word(['дуб'], '🌳'), Word(['яб', 'лу', 'ко'], '🍎'),
     ]),
+    Level(21, '🃏', 'Меморі', 'memory', []),
   ]),
   Location(4, '🌙', 'Ніч И', [
     Level(10, '🧩', 'Таблиця И', 'table', []),
@@ -110,6 +111,7 @@ const locations = <Location>[
     Level(12, '🎮', 'Збери слово', 'game', [
       Word(['ри', 'ба'], '🐟'), Word(['ми', 'ша'], '🐭'),
     ]),
+    Level(22, '🃏', 'Меморі', 'memory', []),
   ]),
   Location(5, '⭐', 'Зірки І', [
     Level(13, '🧩', 'Таблиця І', 'table', []),
@@ -119,14 +121,16 @@ const locations = <Location>[
     Level(15, '🎮', 'Збери слово', 'game', [
       Word(['дім'], '🏠'), Word(['кіт'], '🐱'),
     ]),
+    Level(23, '🃏', 'Меморі', 'memory', []),
   ]),
   Location(6, '🌈', 'Веселка Я', [
-    Level(16, '🧩', 'М\'які склади', 'table', []),
-    Level(17, '📖', 'М\'які слова', 'words', [
+    Level(16, '🧩', "М'які склади", 'table', []),
+    Level(17, '📖', "М'які слова", 'words', [
       Word(['ня', 'ня'], '🤱'), Word(["м'я", 'та'], '🌿'), Word(['тьо', 'тя'], '👵'),
     ]),
     Level(18, '🎮', 'Збери слово', 'game', [
       Word(['ня', 'ня'], '🤱'), Word(["м'я", 'та'], '🌿'),
     ]),
+    Level(24, '🃏', 'Меморі', 'memory', []),
   ]),
 ];
