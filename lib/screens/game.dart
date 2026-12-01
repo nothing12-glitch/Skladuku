@@ -17,7 +17,9 @@ class _ChipData {
 }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  const GameScreen({super.key, this.words, this.levelId});
+  final List<Word>? words;
+  final int? levelId;
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
@@ -48,6 +50,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     AppColors.coral, AppColors.teal, AppColors.grape, AppColors.sky,
   ];
 
+  List<Word> get _all => widget.words ?? words;
+  List<int> get _levels => _all.map((w) => w.level).toSet().toList()..sort();
+  int get _currentLevel => _levels.contains(_level) ? _level : _levels.first;
+
   @override
   void initState() {
     super.initState();
@@ -62,7 +68,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   void _startSession() {
-    _queue = words.where((w) => w.level == _level).toList()..shuffle(_rnd);
+    _queue = _all.where((w) => w.level == _currentLevel).toList()..shuffle(_rnd);
     _index = 0;
     _sessionStars = 0;
     _finished = false;
@@ -77,7 +83,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _roundStars = 0;
     _shakingId = null;
     _hintId = null;
-    final extras = _level == 1 ? 0 : (_level == 2 ? 1 : 2);
+    final extras = _currentLevel == 1 ? 0 : (_currentLevel == 2 ? 1 : 2);
     final pool = ['ба', 'ко', 'ма', 'та', 'ро', 'лу', 'ня', 'ся', 'ди', 'во', 'ка', 'ша']
         .where((s) => !w.syllables.contains(s))
         .toList()
@@ -123,7 +129,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       _sessionStars += stars;
       _confettiSeed = _rnd.nextInt(1 << 30);
     });
-    context.read<AppSettings>().addWordRead();
+    final s = context.read<AppSettings>();
+    s.addWordRead();
+    final id = widget.levelId;
+    if (id != null && stars > s.getLevelStars(id)) {
+      s.setLevelStars(id, stars);
+    }
     HapticFeedback.mediumImpact();
     _confetti.forward(from: 0);
     _say(_queue[_index].text);
@@ -241,12 +252,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  for (final l in const [1, 2, 3])
+                  for (final l in _levels)
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: ChoiceChip(
-                        label: Text(switch (l) { 1 => '1 склад', 2 => '2 склади', _ => '3+ склади' }),
-                        selected: _level == l,
+                        label: Text(
+                            switch (l) { 1 => '1 склад', 2 => '2 склади', _ => '3+ склади' }),
+                        selected: _currentLevel == l,
                         onSelected: (_) {
                           setState(() => _level = l);
                           _startSession();
