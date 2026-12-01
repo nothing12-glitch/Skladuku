@@ -8,6 +8,7 @@ import '../widgets.dart';
 import 'table.dart';
 import 'words.dart';
 import 'game.dart';
+import 'memory.dart';
 
 class MapScreen extends StatelessWidget {
   const MapScreen({super.key});
@@ -16,6 +17,8 @@ class MapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<AppSettings>();
     final totalStars = settings.totalStars;
+    final possible =
+        locations.fold<int>(0, (sum, l) => sum + l.levels.length * 3);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Мапа пригод 🗺️')),
@@ -24,7 +27,7 @@ class MapScreen extends StatelessWidget {
         children: [
           Center(
             child: Chip(
-              label: Text('⭐ Всього зірок: $totalStars / 54',
+              label: Text('⭐ Всього зірок: $totalStars / $possible',
                   style: const TextStyle(fontWeight: FontWeight.w900)),
             ),
           ),
@@ -127,6 +130,7 @@ class _LevelTile extends StatelessWidget {
     final Widget screen = switch (level.type) {
       'table' => TableScreen(levelId: level.id),
       'words' => WordsScreen(words: level.words, levelId: level.id),
+      'memory' => MemoryScreen(levelId: level.id),
       _ => GameScreen(words: level.words, levelId: level.id),
     };
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
