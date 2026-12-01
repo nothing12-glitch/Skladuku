@@ -8,16 +8,23 @@ import '../theme.dart';
 import '../widgets.dart';
 
 class WordsScreen extends StatefulWidget {
-  const WordsScreen({super.key});
+  const WordsScreen({super.key, this.words, this.levelId});
+  final List<Word>? words;
+  final int? levelId;
   @override
   State<WordsScreen> createState() => _WordsScreenState();
 }
 
 class _WordsScreenState extends State<WordsScreen> {
-  int _level = 1;
   final _controller = PageController(viewportFraction: 0.92);
+  final Set<String> _read = {};
+  int? _level;
+  bool _rewarded = false;
 
-  List<Word> get _list => words.where((w) => w.level == _level).toList();
+  List<Word> get _all => widget.words ?? words;
+  List<int> get _levels => _all.map((w) => w.level).toSet().toList()..sort();
+  int get _currentLevel => _level ?? _levels.first;
+  List<Word> get _list => _all.where((w) => w.level == _currentLevel).toList();
 
   @override
   void dispose() {
@@ -30,6 +37,16 @@ class _WordsScreenState extends State<WordsScreen> {
     if (_controller.hasClients) _controller.jumpToPage(0);
   }
 
+  void _markRead(Word w) {
+    _read.add(w.text);
+    final id = widget.levelId;
+    if (id != null && !_rewarded && _all.every((x) => _read.contains(x.text))) {
+      _rewarded = true;
+      final s = context.read<AppSettings>();
+      if (s.getLevelStars(id) < 3) s.setLevelStars(id, 3);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final list = _list;
@@ -40,12 +57,13 @@ class _WordsScreenState extends State<WordsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (final l in const [1, 2, 3])
+              for (final l in _levels)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
-                    label: Text(switch (l) { 1 => '1 склад', 2 => '2 склади', _ => '3+ склади' }),
-                    selected: _level == l,
+                    label:
+                        Text(switch (l) { 1 => '1 склад', 2 => '2 склади', _ => '3+ склади' }),
+                    selected: _currentLevel == l,
                     onSelected: (_) => _setLevel(l),
                   ),
                 ),
@@ -55,7 +73,11 @@ class _WordsScreenState extends State<WordsScreen> {
             child: PageView.builder(
               controller: _controller,
               itemCount: list.length,
-              itemBuilder: (_, i) => _WordCard(key: ValueKey(list[i].text), word: list[i]),
+              itemBuilder: (_, i) => _WordCard(
+                key: ValueKey(list[i].text),
+                word: list[i],
+                onRead: _markRead,
+              ),
             ),
           ),
           const Padding(
@@ -69,8 +91,9 @@ class _WordsScreenState extends State<WordsScreen> {
 }
 
 class _WordCard extends StatefulWidget {
-  const _WordCard({super.key, required this.word});
+  const _WordCard({super.key, required this.word, required this.onRead});
   final Word word;
+  final ValueChanged<Word> onRead;
   @override
   State<_WordCard> createState() => _WordCardState();
 }
@@ -99,6 +122,7 @@ class _WordCardState extends State<_WordCard> {
     if (!mounted || _done) return;
     setState(() => _done = true);
     context.read<AppSettings>().addWordRead();
+    widget.onRead(widget.word);
   }
 
   @override
