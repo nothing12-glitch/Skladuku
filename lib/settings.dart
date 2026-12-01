@@ -20,4 +20,19 @@ class AppSettings extends ChangeNotifier {
   int get wordsRead => _p.getInt('wordsRead') ?? 0;
   void addWordRead() { _p.setInt('wordsRead', wordsRead + 1); notifyListeners(); }
   void resetProgress() { _p.setInt('wordsRead', 0); notifyListeners(); }
+
+  // Прогрес по рівнях: ключ "level_X" = кількість зірок (0-3)
+  int getLevelStars(int levelId) => _p.getInt('level_$levelId') ?? 0;
+  void setLevelStars(int levelId, int stars) {
+    _p.setInt('level_$levelId', stars);
+    notifyListeners();
+  }
+
+  int get totalStars {
+    var total = 0;
+    for (var i = 1; i <= 18; i++) {
+      total += getLevelStars(i);
+    }
+    return total;
+  }
 }
