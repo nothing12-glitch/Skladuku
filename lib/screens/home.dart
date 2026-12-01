@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'table.dart';
 import 'words.dart';
+import 'game.dart';
 import 'settings.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -52,6 +53,15 @@ class HomeScreen extends StatelessWidget {
             color: AppColors.grape,
             onTap: () => Navigator.push(
                 context, MaterialPageRoute(builder: (_) => const WordsScreen())),
+          ),
+          const SizedBox(height: 16),
+          _ModeCard(
+            emoji: '🎮',
+            title: 'Збери слово',
+            subtitle: 'Склади розсипались — збери слово!',
+            color: AppColors.coral,
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const GameScreen())),
           ),
           const SizedBox(height: 24),
           Center(child: Chip(label: Text('⭐ Прочитано слів: $wordsRead'))),
