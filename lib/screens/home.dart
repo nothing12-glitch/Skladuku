@@ -5,6 +5,7 @@ import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'map.dart';
+import 'achievements_screen.dart';
 import 'settings.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -20,6 +21,12 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Складики 🦉'),
         actions: [
+          IconButton(
+            tooltip: 'Досягнення',
+            icon: const Icon(Icons.emoji_events_outlined),
+            onPressed: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const AchievementsScreen())),
+          ),
           IconButton(
             tooltip: 'Для дорослих',
             icon: const Icon(Icons.settings_rounded),
@@ -41,8 +48,7 @@ class HomeScreen extends StatelessWidget {
                       .headlineMedium
                       ?.copyWith(fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              const Text('Вчимося читати по складах!',
-                  textAlign: TextAlign.center),
+              const Text('Вчимося читати по складах!', textAlign: TextAlign.center),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
