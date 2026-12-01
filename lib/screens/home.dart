@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../responsive.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -16,6 +17,7 @@ class HomeScreen extends StatelessWidget {
     final settings = context.watch<AppSettings>();
     final wordsRead = settings.wordsRead;
     final totalStars = settings.totalStars;
+    final wide = screenSizeOf(context) != ScreenSize.compact;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,13 +36,14 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(
+      body: AdaptiveWidth(
+        maxWidth: 640,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(wide ? 32 : 24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('🦉', style: TextStyle(fontSize: 96)),
+              Text('🦉', style: TextStyle(fontSize: wide ? 128 : 96)),
               const SizedBox(height: 16),
               Text('Привіт! 👋',
                   style: Theme.of(context)
@@ -52,19 +55,19 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
-                height: 64,
+                height: wide ? 72 : 64,
                 child: TapTile(
                   color: AppColors.coral,
                   onTap: () => Navigator.push(
                       context, MaterialPageRoute(builder: (_) => const MapScreen())),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('🗺️', style: TextStyle(fontSize: 32)),
-                      SizedBox(width: 12),
+                      Text('🗺️', style: TextStyle(fontSize: wide ? 36 : 32)),
+                      const SizedBox(width: 12),
                       Text('Мапа пригод',
                           style: TextStyle(
-                              fontSize: 22,
+                              fontSize: wide ? 26 : 22,
                               fontWeight: FontWeight.w900,
                               color: Colors.white)),
                     ],
