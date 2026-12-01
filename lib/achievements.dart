@@ -12,7 +12,7 @@ class Achievement {
   final bool Function(AppSettings s) check;
 }
 
-const achievements = <Achievement>[
+final achievements = <Achievement>[
   Achievement('first_word', '🐣', 'Перше слово', 'Прочитай перше слово', (s) => s.wordsRead >= 1),
   Achievement('ten_words', '📚', 'Десяточка', 'Прочитай 10 слів', (s) => s.wordsRead >= 10),
   Achievement('reader_25', '🎓', 'Читака', 'Прочитай 25 слів', (s) => s.wordsRead >= 25),
