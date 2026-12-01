@@ -87,7 +87,9 @@ class _LevelTile extends StatelessWidget {
         color: isUnlocked
             ? (isCompleted ? AppColors.teal : AppColors.coral)
             : Colors.grey.shade400,
-        onTap: isUnlocked ? () => _openLevel(context) : null,
+        onTap: () {
+          if (isUnlocked) _openLevel(context);
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
@@ -122,17 +124,11 @@ class _LevelTile extends StatelessWidget {
   }
 
   void _openLevel(BuildContext context) {
-    Widget screen;
-    switch (level.type) {
-      case 'table':
-        screen = TableScreen(levelId: level.id);
-      case 'words':
-        screen = WordsScreen(words: level.words, levelId: level.id);
-      case 'game':
-        screen = GameScreen(words: level.words, levelId: level.id);
-      default:
-        return;
-    }
+    final Widget screen = switch (level.type) {
+      'table' => TableScreen(levelId: level.id),
+      'words' => WordsScreen(words: level.words, levelId: level.id),
+      _ => GameScreen(words: level.words, levelId: level.id),
+    };
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 }
