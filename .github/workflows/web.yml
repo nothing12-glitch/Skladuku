@@ -21,7 +21,7 @@ jobs:
           flutter create --platforms=web --project-name syllables_ua _tmp
           cp -r _tmp/web . && rm -rf _tmp
       - run: flutter pub get
-      - run: flutter build web --release --base-href /Test1-uazamula/
+      - run: flutter build web --release --base-href /Skladuku/
       - uses: actions/upload-pages-artifact@v3
         with: { path: build/web }
 
