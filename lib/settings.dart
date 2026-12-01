@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data.dart';
+
 class AppSettings extends ChangeNotifier {
   AppSettings._(this._p);
   final SharedPreferences _p;
@@ -21,7 +23,6 @@ class AppSettings extends ChangeNotifier {
   void addWordRead() { _p.setInt('wordsRead', wordsRead + 1); notifyListeners(); }
   void resetProgress() { _p.setInt('wordsRead', 0); notifyListeners(); }
 
-  // Прогрес по рівнях: ключ "level_X" = кількість зірок (0-3)
   int getLevelStars(int levelId) => _p.getInt('level_$levelId') ?? 0;
   void setLevelStars(int levelId, int stars) {
     _p.setInt('level_$levelId', stars);
@@ -30,8 +31,10 @@ class AppSettings extends ChangeNotifier {
 
   int get totalStars {
     var total = 0;
-    for (var i = 1; i <= 18; i++) {
-      total += getLevelStars(i);
+    for (final loc in locations) {
+      for (final lv in loc.levels) {
+        total += getLevelStars(lv.id);
+      }
     }
     return total;
   }
