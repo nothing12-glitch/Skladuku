@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../achievements.dart';
 import '../data.dart';
 import '../settings.dart';
 import '../speech.dart';
@@ -131,6 +132,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     });
     final s = context.read<AppSettings>();
     s.addWordRead();
+    s.addGamePlayed();
+    if (stars == 3) s.addPerfectRound();
     final id = widget.levelId;
     if (id != null && stars > s.getLevelStars(id)) {
       s.setLevelStars(id, stars);
@@ -138,6 +141,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     HapticFeedback.mediumImpact();
     _confetti.forward(from: 0);
     _say(_queue[_index].text);
+    checkAchievements(context);
   }
 
   void _next() {
