@@ -26,7 +26,8 @@ class AppTheme {
 
   static ThemeData _build(Brightness b) {
     final scheme = ColorScheme.fromSeed(seedColor: AppColors.coral, brightness: b);
-    final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+    // Material 3 увімкнений за замовчуванням — прапорець useMaterial3 більше не потрібен
+    final base = ThemeData(colorScheme: scheme);
     return base.copyWith(
       scaffoldBackgroundColor: b == Brightness.light ? AppColors.cream : AppColors.night,
       textTheme: GoogleFonts.nunitoTextTheme(base.textTheme),
