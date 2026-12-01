@@ -5,15 +5,12 @@ const consonants = [
   'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ',
 ];
 
-// М'які склади: дя, дє, ді, дю, дьо...
 const softConsonants = ['д', 'т', 'з', 'с', 'ц', 'л', 'н'];
 const softVowels = ['я', 'є', 'і', 'ю', 'ьо'];
 
-// Склади з апострофом: б'я, б'є, б'ї, б'ю...
 const apoConsonants = ['б', 'п', 'в', 'м', 'ф', 'р'];
 const apoVowels = ["'я", "'є", "'ї", "'ю"];
 
-// Який звук стоїть за літерою — щоб стовпчики мали однакові кольори
 const vowelSound = {
   'а': 'а', 'о': 'о', 'у': 'у', 'и': 'и', 'і': 'і', 'е': 'е',
   'я': 'а', 'є': 'е', 'ю': 'у', 'ьо': 'о',
@@ -26,6 +23,25 @@ class Word {
   final String emoji;
   String get text => syllables.join();
   int get level => syllables.length >= 3 ? 3 : syllables.length;
+}
+
+// Локації на мапі
+class Location {
+  const Location(this.id, this.emoji, this.name, this.levels);
+  final int id;
+  final String emoji;
+  final String name;
+  final List<Level> levels;
+}
+
+// Рівень = конкретна гра
+class Level {
+  const Level(this.id, this.emoji, this.name, this.type, this.words);
+  final int id;
+  final String emoji;
+  final String name;
+  final String type; // 'table', 'words', 'game'
+  final List<Word> words;
 }
 
 const words = <Word>[
@@ -55,4 +71,62 @@ const words = <Word>[
   Word(['ко', 'ше', 'ня'], '😺'), Word(['цу', 'це', 'ня'], '🐶'),
   Word(['о', 'гі', 'рок'], '🥒'), Word(['я', 'го', 'да'], '🍓'),
   Word(['ло', 'хи', 'на'], '🫐'), Word(['па', 'пу', 'га'], '🦜'),
+];
+
+// Мапа пригод: 6 локацій × 3 рівні = 18 рівнів
+const locations = <Location>[
+  Location(1, '🌳', 'Ліс А', [
+    Level(1, '🧩', 'Таблиця А', 'table', []),
+    Level(2, '📖', 'Слова з А', 'words', [
+      Word(['ма', 'ма'], '👩'), Word(['ка', 'ша'], '🥣'), Word(['жа', 'ба'], '🐸'),
+    ]),
+    Level(3, '🎮', 'Збери слово', 'game', [
+      Word(['ма', 'ма'], '👩'), Word(['ка', 'ша'], '🥣'),
+    ]),
+  ]),
+  Location(2, '🌊', 'Океан О', [
+    Level(4, '🧩', 'Таблиця О', 'table', []),
+    Level(5, '📖', 'Слова з О', 'words', [
+      Word(['во', 'да'], '💧'), Word(['мо', 'ло', 'ко'], '🥛'), Word(['ко', 'ро', 'ва'], '🐮'),
+    ]),
+    Level(6, '🎮', 'Збери слово', 'game', [
+      Word(['во', 'да'], '💧'), Word(['мо', 'ло', 'ко'], '🥛'),
+    ]),
+  ]),
+  Location(3, '⛰️', 'Гори У', [
+    Level(7, '🧩', 'Таблиця У', 'table', []),
+    Level(8, '📖', 'Слова з У', 'words', [
+      Word(['дуб'], '🌳'), Word(['яб', 'лу', 'ко'], '🍎'),
+    ]),
+    Level(9, '🎮', 'Збери слово', 'game', [
+      Word(['дуб'], '🌳'), Word(['яб', 'лу', 'ко'], '🍎'),
+    ]),
+  ]),
+  Location(4, '🌙', 'Ніч И', [
+    Level(10, '🧩', 'Таблиця И', 'table', []),
+    Level(11, '📖', 'Слова з И', 'words', [
+      Word(['ри', 'ба'], '🐟'), Word(['ми', 'ша'], '🐭'),
+    ]),
+    Level(12, '🎮', 'Збери слово', 'game', [
+      Word(['ри', 'ба'], '🐟'), Word(['ми', 'ша'], '🐭'),
+    ]),
+  ]),
+  Location(5, '⭐', 'Зірки І', [
+    Level(13, '🧩', 'Таблиця І', 'table', []),
+    Level(14, '📖', 'Слова з І', 'words', [
+      Word(['дім'], '🏠'), Word(['кіт'], '🐱'), Word(['ли', 'мон'], '🍋'),
+    ]),
+    Level(15, '🎮', 'Збери слово', 'game', [
+      Word(['дім'], '🏠'), Word(['кіт'], '🐱'),
+    ]),
+  ]),
+  Location(6, '🌈', 'Веселка Я', [
+    Level(16, '🧩', 'М\'які склади', 'table', []),
+    Level(17, '📖', 'М\'які слова', 'words', [
+      Word(['ня', 'ня'], '🤱'), Word(["м'я", 'та'], '🌿'), Word(['тьо', 'тя'], '👵'),
+    ]),
+    Level(18, '🎮', 'Збери слово', 'game', [
+      Word(['ня', 'ня'], '🤱'), Word(["м'я", 'та'], '🌿'),
+    ]),
+  ]),
 ];
