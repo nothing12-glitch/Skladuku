@@ -8,7 +8,8 @@ import '../theme.dart';
 import '../widgets.dart';
 
 class TableScreen extends StatefulWidget {
-  const TableScreen({super.key});
+  const TableScreen({super.key, this.levelId});
+  final int? levelId;
   @override
   State<TableScreen> createState() => _TableScreenState();
 }
@@ -16,6 +17,18 @@ class TableScreen extends StatefulWidget {
 class _TableScreenState extends State<TableScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(length: 3, vsync: this);
   int _playToken = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final id = widget.levelId;
+      if (id != null && mounted) {
+        final s = context.read<AppSettings>();
+        if (s.getLevelStars(id) < 1) s.setLevelStars(id, 1);
+      }
+    });
+  }
 
   @override
   void dispose() {
