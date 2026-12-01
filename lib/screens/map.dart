@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data.dart';
+import '../responsive.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -19,21 +20,50 @@ class MapScreen extends StatelessWidget {
     final totalStars = settings.totalStars;
     final possible =
         locations.fold<int>(0, (sum, l) => sum + l.levels.length * 3);
+    final size = screenSizeOf(context);
+
+    final cards = [for (final loc in locations) _LocationCard(location: loc)];
+
+    Widget content;
+    if (size == ScreenSize.compact) {
+      content = Column(
+        children: [
+          for (final c in cards) Padding(padding: const EdgeInsets.only(bottom: 16), child: c),
+        ],
+      );
+    } else {
+      content = Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.start,
+        spacing: 16,
+        runSpacing: 16,
+        children: [
+          for (final c in cards)
+            SizedBox(width: size == ScreenSize.medium ? 380 : 440, child: c),
+        ],
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Мапа пригод 🗺️')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(
-            child: Chip(
-              label: Text('⭐ Всього зірок: $totalStars / $possible',
-                  style: const TextStyle(fontWeight: FontWeight.w900)),
+      body: SingleChildScrollView(
+        child: AdaptiveWidth(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Center(
+                  child: Chip(
+                    label: Text('⭐ Всього зірок: $totalStars / $possible',
+                        style: const TextStyle(fontWeight: FontWeight.w900)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                content,
+              ],
             ),
           ),
-          const SizedBox(height: 20),
-          for (final loc in locations) _LocationCard(location: loc),
-        ],
+        ),
       ),
     );
   }
@@ -47,7 +77,6 @@ class _LocationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 4,
-      margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(16),
