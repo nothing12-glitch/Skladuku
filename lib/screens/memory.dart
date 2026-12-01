@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../achievements.dart';
 import '../data.dart';
 import '../settings.dart';
 import '../speech.dart';
@@ -150,11 +151,14 @@ class _MemoryScreenState extends State<MemoryScreen> {
       _stars = stars;
     });
     final s = context.read<AppSettings>();
+    s.addMemoryWin();
+    if (stars == 3) s.addMemorySmartWin();
     final id = widget.levelId;
     if (id != null && stars > s.getLevelStars(id)) {
       s.setLevelStars(id, stars);
     }
     HapticFeedback.mediumImpact();
+    checkAchievements(context);
   }
 
   @override
