@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../achievements.dart';
+import '../responsive.dart';
 import '../settings.dart';
 import '../theme.dart';
 
@@ -15,29 +16,36 @@ class AchievementsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Досягнення 🏅')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(
-            child: Chip(
-              label: Text('Відкрито: $unlocked / ${achievements.length}',
-                  style: const TextStyle(fontWeight: FontWeight.w900)),
+      body: SingleChildScrollView(
+        child: AdaptiveWidth(
+          maxWidth: 1100,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Center(
+                  child: Chip(
+                    label: Text('Відкрито: $unlocked / ${achievements.length}',
+                        style: const TextStyle(fontWeight: FontWeight.w900)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: gridColumns(context, compact: 2, medium: 3, expanded: 4),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.95,
+                  children: [
+                    for (final a in achievements)
+                      _BadgeCard(achievement: a, unlocked: a.check(s)),
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 0.95,
-            children: [
-              for (final a in achievements)
-                _BadgeCard(achievement: a, unlocked: a.check(s)),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
