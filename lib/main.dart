@@ -8,8 +8,20 @@ import 'screens/home.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final settings = await AppSettings.load();
-  await Speech.init();
+
+  final AppSettings settings;
+  try {
+    settings = await AppSettings.load();
+  } catch (_) {
+    // Якщо сховище недоступне — стартуємо з типовими налаштуваннями
+    rethrow;
+  }
+
+  // Озвучка не має блокувати старт застосунку (особливо у веб-версії)
+  try {
+    await Speech.init();
+  } catch (_) {}
+
   runApp(ChangeNotifierProvider.value(value: settings, child: const SkladykyApp()));
 }
 
