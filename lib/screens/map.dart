@@ -29,8 +29,7 @@ class MapScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          for (final loc in locations)
-            _LocationCard(location: loc),
+          for (final loc in locations) _LocationCard(location: loc),
         ],
       ),
     );
@@ -58,14 +57,12 @@ class _LocationCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(location.name,
-                      style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w900)),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            for (final level in location.levels)
-              _LevelTile(level: level),
+            for (final level in location.levels) _LevelTile(level: level),
           ],
         ),
       ),
@@ -109,9 +106,8 @@ class _LevelTile extends StatelessWidget {
                       isUnlocked
                           ? (isCompleted ? '⭐' * stars : 'Доступно')
                           : '🔒 Пройди попередній',
-                      style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.white.withValues(alpha: 0.9)),
+                      style:
+                          TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.9)),
                     ),
                   ],
                 ),
@@ -129,14 +125,11 @@ class _LevelTile extends StatelessWidget {
     Widget screen;
     switch (level.type) {
       case 'table':
-        screen = const TableScreen();
-        break;
+        screen = TableScreen(levelId: level.id);
       case 'words':
-        screen = WordsScreen(words: level.words);
-        break;
+        screen = WordsScreen(words: level.words, levelId: level.id);
       case 'game':
-        screen = GameScreen(words: level.words);
-        break;
+        screen = GameScreen(words: level.words, levelId: level.id);
       default:
         return;
     }
