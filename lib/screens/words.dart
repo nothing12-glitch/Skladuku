@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../achievements.dart';
 import '../data.dart';
 import '../settings.dart';
 import '../speech.dart';
@@ -112,6 +113,7 @@ class _WordCardState extends State<_WordCard> {
   Future<void> _tapSyllable(int i) async {
     await _say(widget.word.syllables[i]);
     if (!mounted) return;
+    context.read<AppSettings>().addSyllablesHeard(1);
     setState(() => _tapped.add(i));
     if (_tapped.length == widget.word.syllables.length) await _finish();
   }
@@ -122,7 +124,9 @@ class _WordCardState extends State<_WordCard> {
     if (!mounted || _done) return;
     setState(() => _done = true);
     context.read<AppSettings>().addWordRead();
+    context.read<AppSettings>().addSyllablesHeard(widget.word.syllables.length);
     widget.onRead(widget.word);
+    checkAchievements(context);
   }
 
   @override
