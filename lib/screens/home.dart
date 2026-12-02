@@ -22,60 +22,67 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Складуки 🦉')),
       body: AdaptiveWidth(
         maxWidth: 800,
-        child: Padding(
-          padding: EdgeInsets.all(wide ? 32 : 20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('🦉', style: TextStyle(fontSize: wide ? 100 : 80)),
-              const SizedBox(height: 12),
-              Text('Привіт! Обери гру 👇',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w900)),
-              const SizedBox(height: 24),
-              _SectionCard(
-                emoji: '📖',
-                title: 'Читання',
-                subtitle: 'Склади, слова, мапа пригод',
-                color: AppColors.coral,
-                stars: settings.totalStars,
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const ReadingHub())),
+        child: LayoutBuilder(
+          builder: (context, c) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: c.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.all(wide ? 32 : 20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('🦉', style: TextStyle(fontSize: wide ? 100 : 80)),
+                    const SizedBox(height: 12),
+                    Text('Привіт! Обери гру 👇',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 24),
+                    _SectionCard(
+                      emoji: '📖',
+                      title: 'Читання',
+                      subtitle: 'Склади, слова, мапа пригод',
+                      color: AppColors.coral,
+                      stars: settings.totalStars,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const ReadingHub())),
+                    ),
+                    const SizedBox(height: 16),
+                    _SectionCard(
+                      emoji: '🔤',
+                      title: 'Азбука',
+                      subtitle: 'Літери, звуки, віршики',
+                      color: AppColors.teal,
+                      stars: settings.lettersLearned,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const AlphabetScreen())),
+                    ),
+                    const SizedBox(height: 16),
+                    _SectionCard(
+                      emoji: '🔢',
+                      title: 'Лічба',
+                      subtitle: 'Цифри, рахунок, задачі',
+                      color: AppColors.grape,
+                      stars: settings.numbersLearned,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const MathScreen())),
+                    ),
+                    const SizedBox(height: 16),
+                    _SectionCard(
+                      emoji: '📚',
+                      title: 'Казки',
+                      subtitle: 'Читаємо разом',
+                      color: AppColors.sky,
+                      stars: settings.storiesRead,
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const StoriesScreen())),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              _SectionCard(
-                emoji: '🔤',
-                title: 'Азбука',
-                subtitle: 'Літери, звуки, віршики',
-                color: AppColors.teal,
-                stars: settings.lettersLearned,
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const AlphabetScreen())),
-              ),
-              const SizedBox(height: 16),
-              _SectionCard(
-                emoji: '🔢',
-                title: 'Лічба',
-                subtitle: 'Цифри, рахунок, задачі',
-                color: AppColors.grape,
-                stars: settings.numbersLearned,
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const MathScreen())),
-              ),
-              const SizedBox(height: 16),
-              _SectionCard(
-                emoji: '📚',
-                title: 'Казки',
-                subtitle: 'Читаємо разом',
-                color: AppColors.sky,
-                stars: settings.storiesRead,
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const StoriesScreen())),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -144,8 +151,7 @@ class _SectionCard extends StatelessWidget {
                           color: Colors.white)),
                 ),
               if (isLocked)
-                const Icon(Icons.lock_outline_rounded,
-                    color: Colors.white70),
+                const Icon(Icons.lock_outline_rounded, color: Colors.white70),
             ],
           ),
         ),
