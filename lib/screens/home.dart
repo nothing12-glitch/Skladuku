@@ -6,6 +6,7 @@ import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'alphabet_screen.dart';
+import 'math_screen.dart';
 import 'reading_hub.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -59,8 +60,9 @@ class HomeScreen extends StatelessWidget {
                 title: 'Лічба',
                 subtitle: 'Цифри, рахунок, задачі',
                 color: AppColors.grape,
-                stars: 0,
-                onTap: null,
+                stars: settings.numbersLearned,
+                onTap: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => const MathScreen())),
               ),
               const SizedBox(height: 16),
               _SectionCard(
