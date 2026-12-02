@@ -33,6 +33,50 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Text('🦉', style: TextStyle(fontSize: wide ? 100 : 80)),
                     const SizedBox(height: 12),
+                    if (settings.streakDays > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.coral.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('🔥', style: TextStyle(fontSize: 24)),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${settings.streakDays} дн. поспіль',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.coral,
+                              ),
+                            ),
+                            if (settings.streakBonus > 0) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.teal,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  '×${settings.streakBonus + 1}',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    if (settings.streakDays > 0) const SizedBox(height: 12),
                     Text('Привіт! Обери гру 👇',
                         textAlign: TextAlign.center,
                         style: Theme.of(context)
@@ -46,8 +90,10 @@ class HomeScreen extends StatelessWidget {
                       subtitle: 'Склади, слова, мапа пригод',
                       color: AppColors.coral,
                       stars: settings.totalStars,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const ReadingHub())),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ReadingHub())),
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
@@ -56,8 +102,10 @@ class HomeScreen extends StatelessWidget {
                       subtitle: 'Літери, звуки, віршики',
                       color: AppColors.teal,
                       stars: settings.lettersLearned,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const AlphabetScreen())),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const AlphabetScreen())),
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
@@ -66,8 +114,10 @@ class HomeScreen extends StatelessWidget {
                       subtitle: 'Цифри, рахунок, задачі',
                       color: AppColors.grape,
                       stars: settings.numbersLearned,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const MathScreen())),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const MathScreen())),
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
@@ -76,8 +126,10 @@ class HomeScreen extends StatelessWidget {
                       subtitle: 'Читаємо разом',
                       color: AppColors.sky,
                       stars: settings.storiesRead,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const StoriesScreen())),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const StoriesScreen())),
                     ),
                   ],
                 ),
