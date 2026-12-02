@@ -2,42 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'settings.dart';
-import 'speech.dart';
 import 'theme.dart';
 import 'screens/home.dart';
 
-Future<void> main() async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  final AppSettings settings;
-  try {
-    settings = await AppSettings.load();
-  } catch (_) {
-    // Якщо сховище недоступне — стартуємо з типовими налаштуваннями
-    rethrow;
-  }
-
-  // Озвучка не має блокувати старт застосунку (особливо у веб-версії)
-  try {
-    await Speech.init();
-  } catch (_) {}
-
-  runApp(ChangeNotifierProvider.value(value: settings, child: const SkladykyApp()));
+  final settings = await AppSettings.load();
+  settings.updateStreak(); // 🔥 оновлюємо серію днів при кожному запуску
+  runApp(App(settings: settings));
 }
 
-class SkladykyApp extends StatelessWidget {
-  const SkladykyApp({super.key});
+class App extends StatelessWidget {
+  const App({super.key, required this.settings});
+  final AppSettings settings;
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<AppSettings>();
-    return MaterialApp(
-      title: 'Складики',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: settings.themeMode,
-      home: const HomeScreen(),
+    return ChangeNotifierProvider<AppSettings>.value(
+      value: settings,
+      child: MaterialApp(
+        title: 'Складуки',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: settings.themeMode,
+        home: const HomeScreen(),
+      ),
     );
   }
 }
