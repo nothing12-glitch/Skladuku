@@ -70,14 +70,10 @@ class _StoryCard extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: read
-              ? AppColors.teal.withValues(alpha: 0.15)
-              : paper,
+          color: read ? AppColors.teal.withValues(alpha: 0.15) : paper,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: read
-                ? AppColors.teal
-                : ink.withValues(alpha: 0.15),
+            color: read ? AppColors.teal : ink.withValues(alpha: 0.15),
             width: 2,
           ),
         ),
@@ -117,19 +113,8 @@ class StoryReader extends StatefulWidget {
 class _StoryReaderState extends State<StoryReader> {
   int _currentWord = -1;
   bool _playing = false;
+  bool _stopped = false;
   bool _finished = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final s = context.read<AppSettings>();
-      if (!s.isStoryRead(widget.story.id)) {
-        s.markStoryRead(widget.story.id);
-      }
-    });
-  }
 
   @override
   void dispose() {
@@ -142,30 +127,38 @@ class _StoryReaderState extends State<StoryReader> {
     setState(() {
       _playing = true;
       _finished = false;
+      _stopped = false;
       _currentWord = -1;
     });
     final words = widget.story.words;
     for (var i = 0; i < words.length; i++) {
-      if (!mounted) return;
+      if (!mounted || _stopped) return;
       setState(() => _currentWord = i);
-      await Speech.say(words[i], rate: 0.35);
-      if (!mounted) return;
+      // timeout захищає від зависання TTS на вебі
+      await Speech.say(words[i], rate: 0.35)
+          .timeout(const Duration(seconds: 4), onTimeout: () {});
+      if (!mounted || _stopped) return;
       await Future.delayed(const Duration(milliseconds: 200));
     }
-    if (mounted) {
-      setState(() {
-        _playing = false;
-        _finished = true;
-        _currentWord = -1;
-      });
-      checkAchievements(context);
+    if (!mounted) return;
+    setState(() {
+      _playing = false;
+      _finished = true;
+      _currentWord = -1;
+    });
+    // Зараховуємо ТІЛЬКИ після повного прочитання
+    final s = context.read<AppSettings>();
+    if (!s.isStoryRead(widget.story.id)) {
+      s.markStoryRead(widget.story.id);
     }
+    checkAchievements(context);
   }
 
   void _stop() {
     Speech.stop();
     setState(() {
       _playing = false;
+      _stopped = true;
       _currentWord = -1;
     });
   }
@@ -207,8 +200,7 @@ class _StoryReaderState extends State<StoryReader> {
                           fontWeight: _currentWord == i
                               ? FontWeight.w900
                               : FontWeight.w600,
-                          color:
-                              _currentWord == i ? AppColors.coral : ink,
+                          color: _currentWord == i ? AppColors.coral : ink,
                         ),
                       ),
                     ),
@@ -232,16 +224,18 @@ class _StoryReaderState extends State<StoryReader> {
                     ),
                 ],
               ),
-              if (_finished) ...[
-                const SizedBox(height: 16),
-                Center(
-                  child: Text('🎉 Казку прочитано!',
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.teal)),
+              const SizedBox(height: 8),
+              Center(
+                child: Text(
+                  _finished
+                      ? '🎉 Казку прочитано!'
+                      : 'Прослухай казку до кінця, щоб вона зарахувалась 🎧',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: _finished ? AppColors.teal : ink.withValues(alpha: 0.6)),
                 ),
-              ],
+              ),
             ],
           ),
         ),
