@@ -1,0 +1,48 @@
+name: Bundle Offline Fonts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install fonttools
+        run: pip install fonttools
+
+      - name: Download Nunito variable font and license
+        run: |
+          mkdir -p assets/fonts
+          curl -fsSL -o /tmp/Nunito-var.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+          curl -fsSL -o assets/fonts/OFL.txt "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/OFL.txt"
+
+      - name: Instantiate static weights
+        run: |
+          python3 - <<'PY'
+          from fontTools.ttLib import TTFont
+          from fontTools import instancer
+          weights = {400: 'Regular', 600: 'SemiBold', 700: 'Bold',
+                     800: 'ExtraBold', 900: 'Black'}
+          for w, name in weights.items():
+              f = TTFont('/tmp/Nunito-var.ttf')
+              inst = instancer.instantiateVariableFont(f, {'wght': w})
+              inst.save(f'assets/fonts/Nunito-{name}.ttf')
+              print('wrote Nunito-' + name + '.ttf')
+          PY
+
+      - name: Commit fonts into repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/fonts
+          git commit -m "Bundle offline Nunito fonts (OFL license)" || echo "nothing to commit"
+          git push
