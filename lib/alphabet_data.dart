@@ -18,14 +18,14 @@ class Letter {
 }
 
 const ukrainianAlphabet = <Letter>[
-  Letter(char: 'А', lower: 'а', name: 'А', emoji: '🍉', rhyme: 'А — як арбуз смачний,\nсолодкий і великий.'),
+  Letter(char: 'А', lower: 'а', name: 'А', emoji: '🍉', rhyme: 'А — кавун смачний,\nсолодкий і великий.'),
   Letter(char: 'Б', lower: 'б', name: 'Бе', emoji: '🐝', rhyme: 'Б — бджілка дзижчить,\nмед у вулик несе.'),
   Letter(char: 'В', lower: 'в', name: 'Ве', emoji: '🐦', rhyme: 'В — ворон каркнув:\n«Кар-р-р! Добрий день!»'),
   Letter(char: 'Г', lower: 'г', name: 'Ге', emoji: '🪿', rhyme: 'Г — гусак гогоче,\nкрильцями лопоче.'),
   Letter(char: 'Ґ', lower: 'ґ', name: 'Ґе', emoji: '🔘', rhyme: 'Ґ — ґудзик на сорочці,\nтримає комір міцно.'),
   Letter(char: 'Д', lower: 'д', name: 'Де', emoji: '🌳', rhyme: 'Д — дятел дзьобом цок-цок,\nлікує дерево.'),
   Letter(char: 'Е', lower: 'е', name: 'Е', emoji: '🦣', rhyme: 'Е — ему великий,\nдовгошиїй і смішний.'),
-  Letter(char: 'Є', lower: 'є', name: 'Є', emoji: '🌲', rhyme: 'Є — ялинка зелена,\nпаще хвої та смоли.'),
+  Letter(char: 'Є', lower: 'є', name: 'Є', emoji: '🌲', rhyme: 'Є — ялинка зелена,\nпахне хвоєю та смолою.'),
   Letter(char: 'Ж', lower: 'ж', name: 'Же', emoji: '🪲', rhyme: 'Ж — жук дзижчить у траві,\nблищить спинка на сонці.'),
   Letter(char: 'З', lower: 'з', name: 'Зе', emoji: '🐰', rhyme: 'З — зайчик стриба-стриба,\nвушка вгору стирчать.'),
   Letter(char: 'И', lower: 'и', name: 'И', emoji: '🦃', rhyme: 'И — індик ходить пишно,\nхвіст розпустив віялом.'),
