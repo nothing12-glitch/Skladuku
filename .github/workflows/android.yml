@@ -38,70 +38,73 @@ jobs:
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=skladuku-release.jks\n' \
             "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" > android/key.properties
 
-      - name: Configure release signing
+      - name: Validate keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
+          ls -l android/app/skladuku-release.jks
+          keytool -list -keystore android/app/skladuku-release.jks -storepass "$KEYSTORE_PASSWORD" | head -8
 
-          kts = Path('android/app/build.gradle.kts')
-          groovy = Path('android/app/build.gradle')
+      - name: Write signing-enabled build.gradle.kts
+        run: |
+          cat > android/app/build.gradle.kts <<'KTS'
+          import java.util.Properties
+          import java.io.FileInputStream
 
-          if kts.exists():
-              s = kts.read_text()
-              if 'import java.util.Properties' not in s:
-                  s = ('import java.util.Properties\n'
-                       'import java.io.FileInputStream\n\n') + s
-              props = (
-                  '\nval keystoreProperties = Properties()\n'
-                  'val keystorePropertiesFile = rootProject.file("key.properties")\n'
-                  'if (keystorePropertiesFile.exists()) {\n'
-                  '    keystoreProperties.load(FileInputStream(keystorePropertiesFile))\n'
-                  '}\n'
-              )
-              signing = (
-                  '\n    signingConfigs {\n'
-                  '        create("release") {\n'
-                  '            keyAlias = keystoreProperties["keyAlias"] as String\n'
-                  '            keyPassword = keystoreProperties["keyPassword"] as String\n'
-                  '            storeFile = file(keystoreProperties["storeFile"] as String)\n'
-                  '            storePassword = keystoreProperties["storePassword"] as String\n'
-                  '        }\n'
-                  '    }\n'
-              )
-              s = s.replace('android {', props + '\nandroid {' + signing, 1)
-              s = s.replace('signingConfigs.getByName("debug")',
-                            'signingConfigs.getByName("release")')
-              kts.write_text(s)
-              print('Patched build.gradle.kts')
-          elif groovy.exists():
-              s = groovy.read_text()
-              props = (
-                  "\ndef keystoreProperties = new Properties()\n"
-                  "def keystorePropertiesFile = rootProject.file('key.properties')\n"
-                  "if (keystorePropertiesFile.exists()) {\n"
-                  "    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))\n"
-                  "}\n"
-              )
-              signing = (
-                  "\n    signingConfigs {\n"
-                  "        release {\n"
-                  "            keyAlias keystoreProperties['keyAlias']\n"
-                  "            keyPassword keystoreProperties['keyPassword']\n"
-                  "            storeFile file(keystoreProperties['storeFile'])\n"
-                  "            storePassword keystoreProperties['storePassword']\n"
-                  "        }\n"
-                  "    }\n"
-              )
-              s = s.replace('android {', props + '\nandroid {' + signing, 1)
-              s = s.replace('signingConfig signingConfigs.debug',
-                            'signingConfig signingConfigs.release')
-              s = s.replace('signingConfig = signingConfigs.debug',
-                            'signingConfig = signingConfigs.release')
-              groovy.write_text(s)
-              print('Patched build.gradle')
-          else:
-              raise SystemExit('No gradle build file found!')
-          PY
+          plugins {
+              id("com.android.application")
+              id("kotlin-android")
+              id("dev.flutter.flutter-gradle-plugin")
+          }
+
+          val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file("key.properties")
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+          }
+
+          android {
+              namespace = "com.nothing12glitch.skladuku"
+              compileSdk = flutter.compileSdkVersion
+              ndkVersion = flutter.ndkVersion
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+
+              defaultConfig {
+                  applicationId = "com.nothing12glitch.skladuku"
+                  minSdk = flutter.minSdkVersion
+                  targetSdk = flutter.targetSdkVersion
+                  versionCode = flutter.versionCode
+                  versionName = flutter.versionName
+              }
+
+              signingConfigs {
+                  create("release") {
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["keyPassword"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["storePassword"] as String
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      signingConfig = signingConfigs.getByName("release")
+                  }
+              }
+          }
+
+          flutter {
+              source = "../.."
+          }
+          KTS
 
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
