@@ -40,8 +40,10 @@ class MathScreen extends StatelessWidget {
                       title: 'Цифри',
                       subtitle: 'Вивчи цифри від 0 до 10',
                       color: AppColors.coral,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const NumbersScreen())),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const NumbersScreen())),
                     ),
                     const SizedBox(height: 12),
                     _MathSection(
@@ -49,8 +51,10 @@ class MathScreen extends StatelessWidget {
                       title: 'Порахуй',
                       subtitle: 'Скільки предметів на екрані?',
                       color: AppColors.teal,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const CountingGame())),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CountingGame())),
                     ),
                     const SizedBox(height: 12),
                     _MathSection(
@@ -58,8 +62,10 @@ class MathScreen extends StatelessWidget {
                       title: 'Приклади',
                       subtitle: 'Просте додавання',
                       color: AppColors.grape,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const AdditionGame())),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const AdditionGame())),
                     ),
                   ],
                 ),
@@ -241,7 +247,8 @@ class _NumberSheetState extends State<_NumberSheet> {
   Future<void> _play() async {
     if (_playing) return;
     setState(() => _playing = true);
-    await Speech.say(widget.number.name, rate: 0.4);
+    await Speech.say(widget.number.name, rate: 0.4)
+        .timeout(const Duration(seconds: 4), onTimeout: () {});
     if (mounted) setState(() => _playing = false);
   }
 
