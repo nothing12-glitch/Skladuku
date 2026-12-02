@@ -79,4 +79,20 @@ class AppSettings extends ChangeNotifier {
     _p.setStringList('learnedLetters', s.toList());
     notifyListeners();
   }
+
+  Set<int> get _learnedNumbers =>
+      (_p.getStringList('learnedNumbers') ?? const []).map(int.parse).toSet();
+  int get numbersLearned => _learnedNumbers.length;
+  bool isNumberLearned(int digit) => _learnedNumbers.contains(digit);
+  void markNumberLearned(int digit) {
+    final s = _learnedNumbers..add(digit);
+    _p.setStringList('learnedNumbers', s.map((e) => '$e').toList());
+    notifyListeners();
+  }
+
+  int get countingWins => _p.getInt('countingWins') ?? 0;
+  void addCountingWin() { _p.setInt('countingWins', countingWins + 1); notifyListeners(); }
+
+  int get additionWins => _p.getInt('additionWins') ?? 0;
+  void addAdditionWin() { _p.setInt('additionWins', additionWins + 1); notifyListeners(); }
 }
