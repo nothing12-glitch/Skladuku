@@ -135,16 +135,31 @@ class NumbersScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Цифри 🔢')),
       body: AdaptiveWidth(
         maxWidth: 800,
-        child: GridView.builder(
-          padding: const EdgeInsets.all(16),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: cols,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1,
-          ),
-          itemCount: mathNumbers.length,
-          itemBuilder: (_, i) => _NumberTile(number: mathNumbers[i]),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Center(
+                child: Chip(
+                  label: Text('Вивчено: ${s.numbersLearned} / ${mathNumbers.length}',
+                      style: const TextStyle(fontWeight: FontWeight.w900)),
+                ),
+              ),
+            ),
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(16),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: cols,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1,
+                ),
+                itemCount: mathNumbers.length,
+                itemBuilder: (_, i) => _NumberTile(number: mathNumbers[i]),
+              ),
+            ),
+          ],
         ),
       ),
     );
