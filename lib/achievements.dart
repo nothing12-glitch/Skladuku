@@ -32,6 +32,9 @@ final achievements = <Achievement>[
   Achievement('levels_4', '🗺️', 'Мандрівник', 'Пройди 4 рівні на мапі', (s) => s.levelsDone >= 4),
   Achievement('levels_12', '🧭', 'Первопроходець', 'Пройди 12 рівнів на мапі', (s) => s.levelsDone >= 12),
   Achievement('levels_24', '🦉', 'Легенда Складуків', 'Пройди всі 24 рівні', (s) => s.levelsDone >= 24),
+  Achievement('alphabet_first', '🔤', 'Перша літера', 'Відкрий першу літеру Азбуки', (s) => s.lettersLearned >= 1),
+  Achievement('alphabet_half', '📖', 'Пів азбуки', 'Відкрий 17 літер', (s) => s.lettersLearned >= 17),
+  Achievement('alphabet_all', '🎓', 'Знаю абетку', 'Відкрий усі 33 літери', (s) => s.lettersLearned >= 33),
 ];
 
 void checkAchievements(BuildContext context) {
