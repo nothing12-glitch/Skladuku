@@ -19,7 +19,6 @@ class AppColors {
     'е': Color(0xFF9775FA),
   };
 
-  // Адаптивні кольори — використовуй замість жорстких cream/ink
   static Color paperOf(BuildContext context) =>
       Theme.of(context).brightness == Brightness.light
           ? cream
@@ -36,10 +35,9 @@ class AppTheme {
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness b) {
-    final seed = AppColors.coral;
+    const seed = AppColors.coral;
     final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: b);
 
-    // У темній темі робимо поверхні глибшими для кращого контрасту
     final darkSurface = b == Brightness.dark
         ? const Color(0xFF1A1625)
         : null;
@@ -73,7 +71,7 @@ class AppTheme {
           color: b == Brightness.light ? AppColors.ink : Colors.white,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 0,
         color: b == Brightness.light
             ? Colors.white.withValues(alpha: 0.7)
