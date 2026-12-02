@@ -26,7 +26,8 @@ class MathScreen extends StatelessWidget {
             children: [
               Center(
                 child: Chip(
-                  label: Text('Вивчено цифр: ${s.numbersLearned} / ${mathNumbers.length}',
+                  label: Text(
+                      'Вивчено цифр: ${s.numbersLearned} / ${mathNumbers.length}',
                       style: const TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ),
@@ -39,8 +40,8 @@ class MathScreen extends StatelessWidget {
                       title: 'Цифри',
                       subtitle: 'Вивчи цифри від 0 до 10',
                       color: AppColors.coral,
-                      onTap: () => Navigator.push(
-                          context, MaterialPageRoute(builder: (_) => const NumbersScreen())),
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const NumbersScreen())),
                     ),
                     const SizedBox(height: 12),
                     _MathSection(
@@ -48,8 +49,8 @@ class MathScreen extends StatelessWidget {
                       title: 'Порахуй',
                       subtitle: 'Скільки предметів на екрані?',
                       color: AppColors.teal,
-                      onTap: () => Navigator.push(
-                          context, MaterialPageRoute(builder: (_) => const CountingGame())),
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const CountingGame())),
                     ),
                     const SizedBox(height: 12),
                     _MathSection(
@@ -57,8 +58,8 @@ class MathScreen extends StatelessWidget {
                       title: 'Приклади',
                       subtitle: 'Просте додавання',
                       color: AppColors.grape,
-                      onTap: () => Navigator.push(
-                          context, MaterialPageRoute(builder: (_) => const AdditionGame())),
+                      onTap: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const AdditionGame())),
                     ),
                   ],
                 ),
@@ -106,11 +107,14 @@ class _MathSection extends StatelessWidget {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white)),
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white)),
                     const SizedBox(height: 2),
                     Text(subtitle,
                         style: TextStyle(
-                            fontSize: 13, color: Colors.white.withValues(alpha: 0.9))),
+                            fontSize: 13,
+                            color: Colors.white.withValues(alpha: 0.9))),
                   ],
                 ),
               ),
@@ -141,7 +145,8 @@ class NumbersScreen extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Center(
                 child: Chip(
-                  label: Text('Вивчено: ${s.numbersLearned} / ${mathNumbers.length}',
+                  label: Text(
+                      'Вивчено: ${s.numbersLearned} / ${mathNumbers.length}',
                       style: const TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ),
@@ -245,7 +250,7 @@ class _NumberSheetState extends State<_NumberSheet> {
     final n = widget.number;
     final ink = AppColors.inkOf(context);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -291,6 +296,7 @@ class CountingGame extends StatefulWidget {
 class _CountingGameState extends State<CountingGame> {
   final _rnd = Random();
   late CountingProblem _problem;
+  late List<int> _options;
   int? _selectedAnswer;
   bool _correct = false;
   bool _showResult = false;
@@ -302,8 +308,15 @@ class _CountingGameState extends State<CountingGame> {
   }
 
   void _newProblem() {
+    final problem = countingProblems[_rnd.nextInt(countingProblems.length)];
+    final opts = <int>{problem.count};
+    while (opts.length < 6) {
+      opts.add(_rnd.nextInt(11));
+    }
+    final list = opts.toList()..shuffle(_rnd);
     setState(() {
-      _problem = countingProblems[_rnd.nextInt(countingProblems.length)];
+      _problem = problem;
+      _options = list;
       _selectedAnswer = null;
       _correct = false;
       _showResult = false;
@@ -323,64 +336,75 @@ class _CountingGameState extends State<CountingGame> {
 
   @override
   Widget build(BuildContext context) {
-    final answers = List.generate(11, (i) => i)..shuffle(_rnd);
     return Scaffold(
       appBar: AppBar(title: const Text('Порахуй 🎯')),
       body: AdaptiveWidth(
         maxWidth: 600,
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Скільки тут ${_problem.emoji}?',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 32),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (var i = 0; i < _problem.count; i++)
-                    Text(_problem.emoji, style: const TextStyle(fontSize: 48)),
-                ],
-              ),
-              const SizedBox(height: 40),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final a in answers.take(6))
-                    _AnswerButton(
-                      answer: a,
-                      selected: _selectedAnswer == a,
-                      correct: _showResult && a == _problem.count,
-                      wrong: _showResult && _selectedAnswer == a && a != _problem.count,
-                      onTap: _showResult ? null : () => _checkAnswer(a),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              if (_showResult)
-                Column(
+        child: LayoutBuilder(
+          builder: (context, c) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: c.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      _correct ? '✅ Правильно!' : '❌ Неправильно',
-                      style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: _correct ? AppColors.teal : AppColors.coral),
+                    Text('Скільки тут ${_problem.emoji}?',
+                        style: const TextStyle(
+                            fontSize: 24, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 32),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (var i = 0; i < _problem.count; i++)
+                          Text(_problem.emoji,
+                              style: const TextStyle(fontSize: 48)),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: _newProblem,
-                      icon: const Text('🔄'),
-                      label: const Text('Наступне'),
+                    const SizedBox(height: 40),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final a in _options)
+                          _AnswerButton(
+                            answer: a,
+                            selected: _selectedAnswer == a,
+                            correct: _showResult && a == _problem.count,
+                            wrong: _showResult &&
+                                _selectedAnswer == a &&
+                                a != _problem.count,
+                            onTap: _showResult ? null : () => _checkAnswer(a),
+                          ),
+                      ],
                     ),
+                    const SizedBox(height: 24),
+                    if (_showResult)
+                      Column(
+                        children: [
+                          Text(
+                            _correct ? '✅ Правильно!' : '❌ Неправильно',
+                            style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                color:
+                                    _correct ? AppColors.teal : AppColors.coral),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: _newProblem,
+                            icon: const Text('🔄'),
+                            label: const Text('Наступне'),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),
@@ -440,6 +464,7 @@ class AdditionGame extends StatefulWidget {
 class _AdditionGameState extends State<AdditionGame> {
   final _rnd = Random();
   late MathProblem _problem;
+  late List<int> _options;
   int? _selectedAnswer;
   bool _correct = false;
   bool _showResult = false;
@@ -451,8 +476,17 @@ class _AdditionGameState extends State<AdditionGame> {
   }
 
   void _newProblem() {
+    final problem = mathProblems[_rnd.nextInt(mathProblems.length)];
+    final opts = <int>{problem.answer};
+    if (problem.answer + 1 <= 12) opts.add(problem.answer + 1);
+    if (problem.answer - 1 >= 0) opts.add(problem.answer - 1);
+    while (opts.length < 3) {
+      opts.add(_rnd.nextInt(12));
+    }
+    final list = opts.toList()..shuffle(_rnd);
     setState(() {
-      _problem = mathProblems[_rnd.nextInt(mathProblems.length)];
+      _problem = problem;
+      _options = list;
       _selectedAnswer = null;
       _correct = false;
       _showResult = false;
@@ -472,64 +506,70 @@ class _AdditionGameState extends State<AdditionGame> {
 
   @override
   Widget build(BuildContext context) {
-    final answers = [_problem.answer, _problem.answer + 1, _problem.answer - 1]
-      ..removeWhere((a) => a < 0)
-      ..shuffle(_rnd);
-    if (!answers.contains(_problem.answer)) {
-      answers[0] = _problem.answer;
-    }
-
     return Scaffold(
       appBar: AppBar(title: const Text('Приклади ➕')),
       body: AdaptiveWidth(
         maxWidth: 600,
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Скільки буде?',
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 32),
-              Text('${_problem.a} + ${_problem.b} = ?',
-                  style: const TextStyle(
-                      fontSize: 48, fontWeight: FontWeight.w900, color: AppColors.ink)),
-              const SizedBox(height: 40),
-              Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final a in answers)
-                    _AnswerButton(
-                      answer: a,
-                      selected: _selectedAnswer == a,
-                      correct: _showResult && a == _problem.answer,
-                      wrong: _showResult && _selectedAnswer == a && a != _problem.answer,
-                      onTap: _showResult ? null : () => _checkAnswer(a),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              if (_showResult)
-                Column(
+        child: LayoutBuilder(
+          builder: (context, c) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: c.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      _correct ? '✅ Правильно!' : '❌ Неправильно',
-                      style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: _correct ? AppColors.teal : AppColors.coral),
+                    Text('Скільки буде?',
+                        style: const TextStyle(
+                            fontSize: 28, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 32),
+                    Text('${_problem.a} + ${_problem.b} = ?',
+                        style: TextStyle(
+                            fontSize: 48,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.inkOf(context))),
+                    const SizedBox(height: 40),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final a in _options)
+                          _AnswerButton(
+                            answer: a,
+                            selected: _selectedAnswer == a,
+                            correct: _showResult && a == _problem.answer,
+                            wrong: _showResult &&
+                                _selectedAnswer == a &&
+                                a != _problem.answer,
+                            onTap: _showResult ? null : () => _checkAnswer(a),
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      onPressed: _newProblem,
-                      icon: const Text('🔄'),
-                      label: const Text('Наступний приклад'),
-                    ),
+                    const SizedBox(height: 24),
+                    if (_showResult)
+                      Column(
+                        children: [
+                          Text(
+                            _correct ? '✅ Правильно!' : '❌ Неправильно',
+                            style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                color:
+                                    _correct ? AppColors.teal : AppColors.coral),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: _newProblem,
+                            icon: const Text('🔄'),
+                            label: const Text('Наступний приклад'),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),
