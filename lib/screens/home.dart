@@ -5,6 +5,7 @@ import '../responsive.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'alphabet_screen.dart';
 import 'reading_hub.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -48,8 +49,9 @@ class HomeScreen extends StatelessWidget {
                 title: 'Азбука',
                 subtitle: 'Літери, звуки, віршики',
                 color: AppColors.teal,
-                stars: 0,
-                onTap: null,
+                stars: settings.lettersLearned,
+                onTap: () => Navigator.push(
+                    context, MaterialPageRoute(builder: (_) => const AlphabetScreen())),
               ),
               const SizedBox(height: 16),
               _SectionCard(
