@@ -21,10 +21,10 @@ jobs:
 
       - name: Generate Android platform files
         run: |
-          flutter create --platforms=android --org dev.skladyky --project-name syllables_ua _tmp
+          flutter create --platforms=android --org com.nothing12glitch --project-name skladuku _tmp
           cp -r _tmp/android . && rm -rf _tmp
           sed -i 's|</manifest>|<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>|' android/app/src/main/AndroidManifest.xml
-          sed -i 's|android:label="syllables_ua"|android:label="Складики"|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:label="skladuku"|android:label="Складуки"|' android/app/src/main/AndroidManifest.xml
 
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
