@@ -55,12 +55,15 @@ jobs:
 
           if kts.exists():
               s = kts.read_text()
+              if 'import java.util.Properties' not in s:
+                  s = ('import java.util.Properties\n'
+                       'import java.io.FileInputStream\n\n') + s
               block = (
                   '    signingConfigs {\n'
                   '        create("release") {\n'
-                  '            val kp = java.util.Properties()\n'
+                  '            val kp = Properties()\n'
                   '            val kf = rootProject.file("key.properties")\n'
-                  '            if (kf.exists()) kp.load(java.io.FileInputStream(kf))\n'
+                  '            if (kf.exists()) kp.load(FileInputStream(kf))\n'
                   '            keyAlias = kp["keyAlias"] as String\n'
                   '            keyPassword = kp["keyPassword"] as String\n'
                   '            storeFile = file(kp["storeFile"] as String)\n'
