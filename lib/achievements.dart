@@ -71,6 +71,14 @@ final achievements = <Achievement>[
       (s) => s.storiesRead >= 3),
   Achievement('story_all', '🏆', 'Знавець казок', 'Прочитай усі 5 казок',
       (s) => s.storiesRead >= 5),
+  Achievement('story_ten', '📚', 'Бібліотекар', 'Прочитай 10 казок',
+      (s) => s.storiesRead >= 10),
+  Achievement('streak_3', '🔥', 'Три дні', 'Граєш 3 дні поспіль',
+      (s) => s.streakDays >= 3),
+  Achievement('streak_7', '⚡', 'Тиждень', 'Граєш 7 днів поспіль',
+      (s) => s.streakDays >= 7),
+  Achievement('streak_30', '🌟', 'Місяць', 'Граєш 30 днів поспіль',
+      (s) => s.streakDays >= 30),
 ];
 
 void checkAchievements(BuildContext context) {
