@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const cream = Color(0xFFFFF8EF);
-  static const night = Color(0xFF201C2B);
+  static const night = Color(0xFF1A1625);
   static const ink = Color(0xFF3D3450);
   static const coral = Color(0xFFFF7A59);
   static const teal = Color(0xFF12A594);
@@ -18,6 +18,17 @@ class AppColors {
     'і': Color(0xFF4DABF7),
     'е': Color(0xFF9775FA),
   };
+
+  // Адаптивні кольори — використовуй замість жорстких cream/ink
+  static Color paperOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.light
+          ? cream
+          : const Color(0xFF2A2438);
+
+  static Color inkOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.light
+          ? ink
+          : Colors.white;
 }
 
 class AppTheme {
@@ -25,20 +36,63 @@ class AppTheme {
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness b) {
-    final scheme = ColorScheme.fromSeed(seedColor: AppColors.coral, brightness: b);
-    // Material 3 увімкнений за замовчуванням — прапорець useMaterial3 більше не потрібен
-    final base = ThemeData(colorScheme: scheme);
+    final seed = AppColors.coral;
+    final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: b);
+
+    // У темній темі робимо поверхні глибшими для кращого контрасту
+    final darkSurface = b == Brightness.dark
+        ? const Color(0xFF1A1625)
+        : null;
+    final darkSurfaceContainer = b == Brightness.dark
+        ? const Color(0xFF252033)
+        : null;
+
+    final base = ThemeData(
+      colorScheme: scheme.copyWith(
+        surface: darkSurface ?? scheme.surface,
+        surfaceContainer: darkSurfaceContainer ?? scheme.surfaceContainer,
+        surfaceContainerHigh:
+            (darkSurfaceContainer ?? scheme.surfaceContainer).withValues(alpha: 1),
+      ),
+    );
+
     return base.copyWith(
       scaffoldBackgroundColor: b == Brightness.light ? AppColors.cream : AppColors.night,
       textTheme: GoogleFonts.nunitoTextTheme(base.textTheme),
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        backgroundColor: b == Brightness.light
+            ? AppColors.cream.withValues(alpha: 0.95)
+            : AppColors.night.withValues(alpha: 0.95),
+        foregroundColor: b == Brightness.light ? AppColors.ink : Colors.white,
         elevation: 0,
         centerTitle: true,
+        scrolledUnderElevation: 2,
         titleTextStyle: GoogleFonts.nunito(
           fontSize: 22,
           fontWeight: FontWeight.w900,
           color: b == Brightness.light ? AppColors.ink : Colors.white,
+        ),
+      ),
+      cardTheme: CardTheme(
+        elevation: 0,
+        color: b == Brightness.light
+            ? Colors.white.withValues(alpha: 0.7)
+            : AppColors.night.withValues(alpha: 0.6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: b == Brightness.light
+            ? AppColors.coral.withValues(alpha: 0.15)
+            : AppColors.coral.withValues(alpha: 0.25),
+        labelStyle: TextStyle(
+          color: b == Brightness.light ? AppColors.ink : Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
         ),
       ),
     );
