@@ -35,6 +35,10 @@ final achievements = <Achievement>[
   Achievement('alphabet_first', '🔤', 'Перша літера', 'Відкрий першу літеру Азбуки', (s) => s.lettersLearned >= 1),
   Achievement('alphabet_half', '📖', 'Пів азбуки', 'Відкрий 17 літер', (s) => s.lettersLearned >= 17),
   Achievement('alphabet_all', '🎓', 'Знаю абетку', 'Відкрий усі 33 літери', (s) => s.lettersLearned >= 33),
+  Achievement('math_first', '🔢', 'Перша цифра', 'Вивчи першу цифру', (s) => s.numbersLearned >= 1),
+  Achievement('math_all', '🎓', 'Знаю цифри', 'Вивчи всі 11 цифр', (s) => s.numbersLearned >= 11),
+  Achievement('counting_5', '🎯', 'Лічильник', 'Виграй 5 ігор «Порахуй»', (s) => s.countingWins >= 5),
+  Achievement('addition_5', '➕', 'Математик', 'Розв\'яжи 5 прикладів', (s) => s.additionWins >= 5),
 ];
 
 void checkAchievements(BuildContext context) {
