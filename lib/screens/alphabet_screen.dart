@@ -25,7 +25,8 @@ class AlphabetScreen extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Center(
                 child: Chip(
-                  label: Text('Вивчено: ${s.lettersLearned} / ${ukrainianAlphabet.length}',
+                  label: Text(
+                      'Вивчено: ${s.lettersLearned} / ${ukrainianAlphabet.length}',
                       style: const TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ),
@@ -115,7 +116,8 @@ class _LetterSheetState extends State<_LetterSheet> {
   Future<void> _play() async {
     if (_playing) return;
     setState(() => _playing = true);
-    await Speech.say(widget.letter.name, rate: 0.4);
+    await Speech.say(widget.letter.name, rate: 0.4)
+        .timeout(const Duration(seconds: 4), onTimeout: () {});
     if (mounted) setState(() => _playing = false);
   }
 
@@ -124,7 +126,7 @@ class _LetterSheetState extends State<_LetterSheet> {
     final l = widget.letter;
     final ink = AppColors.inkOf(context);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
