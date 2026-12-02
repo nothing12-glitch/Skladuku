@@ -45,66 +45,65 @@ jobs:
           ls -l android/app/skladuku-release.jks
           keytool -list -keystore android/app/skladuku-release.jks -storepass "$KEYSTORE_PASSWORD" | head -8
 
-      - name: Write signing-enabled build.gradle.kts
+      - name: Patch signing into gradle build file
         run: |
-          cat > android/app/build.gradle.kts <<'KTS'
-          import java.util.Properties
-          import java.io.FileInputStream
+          python3 - <<'PY'
+          from pathlib import Path
 
-          plugins {
-              id("com.android.application")
-              id("kotlin-android")
-              id("dev.flutter.flutter-gradle-plugin")
-          }
+          kts = Path('android/app/build.gradle.kts')
+          g = Path('android/app/build.gradle')
 
-          val keystoreProperties = Properties()
-          val keystorePropertiesFile = rootProject.file("key.properties")
-          if (keystorePropertiesFile.exists()) {
-              keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-          }
-
-          android {
-              namespace = "com.nothing12glitch.skladuku"
-              compileSdk = flutter.compileSdkVersion
-              ndkVersion = flutter.ndkVersion
-
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-
-              defaultConfig {
-                  applicationId = "com.nothing12glitch.skladuku"
-                  minSdk = flutter.minSdkVersion
-                  targetSdk = flutter.targetSdkVersion
-                  versionCode = flutter.versionCode
-                  versionName = flutter.versionName
-              }
-
-              signingConfigs {
-                  create("release") {
-                      keyAlias = keystoreProperties["keyAlias"] as String
-                      keyPassword = keystoreProperties["keyPassword"] as String
-                      storeFile = file(keystoreProperties["storeFile"] as String)
-                      storePassword = keystoreProperties["storePassword"] as String
-                  }
-              }
-
-              buildTypes {
-                  release {
-                      signingConfig = signingConfigs.getByName("release")
-                  }
-              }
-          }
-
-          flutter {
-              source = "../.."
-          }
-          KTS
+          if kts.exists():
+              s = kts.read_text()
+              block = (
+                  '    signingConfigs {\n'
+                  '        create("release") {\n'
+                  '            val kp = java.util.Properties()\n'
+                  '            val kf = rootProject.file("key.properties")\n'
+                  '            if (kf.exists()) kp.load(java.io.FileInputStream(kf))\n'
+                  '            keyAlias = kp["keyAlias"] as String\n'
+                  '            keyPassword = kp["keyPassword"] as String\n'
+                  '            storeFile = file(kp["storeFile"] as String)\n'
+                  '            storePassword = kp["storePassword"] as String\n'
+                  '        }\n'
+                  '    }\n\n'
+              )
+              if 'buildTypes {' not in s:
+                  raise SystemExit('buildTypes block not found in kts')
+              s = s.replace('buildTypes {', block + '    buildTypes {', 1)
+              s = s.replace('signingConfigs.getByName("debug")',
+                            'signingConfigs.getByName("release")')
+              kts.write_text(s)
+              i = s.index('signingConfigs {')
+              print(s[i:i+900])
+          elif g.exists():
+              s = g.read_text()
+              block = (
+                  '    signingConfigs {\n'
+                  '        release {\n'
+                  '            def kp = new java.util.Properties()\n'
+                  '            def kf = rootProject.file("key.properties")\n'
+                  '            if (kf.exists()) kp.load(new java.io.FileInputStream(kf))\n'
+                  '            keyAlias kp["keyAlias"]\n'
+                  '            keyPassword kp["keyPassword"]\n'
+                  '            storeFile file(kp["storeFile"])\n'
+                  '            storePassword kp["storePassword"]\n'
+                  '        }\n'
+                  '    }\n\n'
+              )
+              if 'buildTypes {' not in s:
+                  raise SystemExit('buildTypes block not found in groovy')
+              s = s.replace('buildTypes {', block + '    buildTypes {', 1)
+              s = s.replace('signingConfig signingConfigs.debug',
+                            'signingConfig signingConfigs.release')
+              s = s.replace('signingConfig = signingConfigs.debug',
+                            'signingConfig = signingConfigs.release')
+              g.write_text(s)
+              i = s.index('signingConfigs {')
+              print(s[i:i+900])
+          else:
+              raise SystemExit('No gradle build file found!')
+          PY
 
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
