@@ -58,14 +58,16 @@ class _LetterTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final learned = s.isLetterLearned(letter.char);
+    final paper = AppColors.paperOf(context);
+    final ink = AppColors.inkOf(context);
     return GestureDetector(
       onTap: () => _openLetter(context),
       child: Container(
         decoration: BoxDecoration(
-          color: learned ? AppColors.teal.withValues(alpha: 0.20) : AppColors.cream,
+          color: learned ? AppColors.teal.withValues(alpha: 0.20) : paper,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: learned ? AppColors.teal : AppColors.ink.withValues(alpha: 0.15),
+            color: learned ? AppColors.teal : ink.withValues(alpha: 0.15),
             width: 2,
           ),
         ),
@@ -74,7 +76,7 @@ class _LetterTile extends StatelessWidget {
             style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w900,
-                color: AppColors.ink)),
+                color: ink)),
       ),
     );
   }
@@ -120,6 +122,7 @@ class _LetterSheetState extends State<_LetterSheet> {
   @override
   Widget build(BuildContext context) {
     final l = widget.letter;
+    final ink = AppColors.inkOf(context);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -139,14 +142,14 @@ class _LetterSheetState extends State<_LetterSheet> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(l.char,
-                    style: const TextStyle(
-                        fontSize: 96, fontWeight: FontWeight.w900, color: AppColors.ink)),
+                    style: TextStyle(
+                        fontSize: 96, fontWeight: FontWeight.w900, color: ink)),
                 const SizedBox(width: 16),
                 Text(l.lower,
                     style: TextStyle(
                         fontSize: 72,
                         fontWeight: FontWeight.w900,
-                        color: AppColors.ink.withValues(alpha: 0.6))),
+                        color: ink.withValues(alpha: 0.6))),
               ],
             ),
             const SizedBox(height: 12),
