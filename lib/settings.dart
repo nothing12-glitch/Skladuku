@@ -69,4 +69,14 @@ class AppSettings extends ChangeNotifier {
     _p.setStringList('seenAchievements', {...seenAchievements, ...ids}.toList());
     notifyListeners();
   }
-}
+
+  Set<String> get _learnedLetters =>
+      (_p.getStringList('learnedLetters') ?? const []).toSet();
+  int get lettersLearned => _learnedLetters.length;
+  bool isLetterLearned(String letter) => _learnedLetters.contains(letter);
+  void markLetterLearned(String letter) {
+    final s = _learnedLetters..add(letter);
+    _p.setStringList('learnedLetters', s.toList());
+    notifyListeners();
+  }
+}0m
