@@ -11,17 +11,33 @@ class AppSettings extends ChangeNotifier {
       AppSettings._(await SharedPreferences.getInstance());
 
   bool get upperCase => _p.getBool('upperCase') ?? false;
-  set upperCase(bool v) { _p.setBool('upperCase', v); notifyListeners(); }
+  set upperCase(bool v) {
+    _p.setBool('upperCase', v);
+    notifyListeners();
+  }
 
   double get speechRate => _p.getDouble('speechRate') ?? 0.45;
-  set speechRate(double v) { _p.setDouble('speechRate', v); notifyListeners(); }
+  set speechRate(double v) {
+    _p.setDouble('speechRate', v);
+    notifyListeners();
+  }
 
   ThemeMode get themeMode => ThemeMode.values[_p.getInt('themeMode') ?? 0];
-  set themeMode(ThemeMode v) { _p.setInt('themeMode', v.index); notifyListeners(); }
+  set themeMode(ThemeMode v) {
+    _p.setInt('themeMode', v.index);
+    notifyListeners();
+  }
 
   int get wordsRead => _p.getInt('wordsRead') ?? 0;
-  void addWordRead() { _p.setInt('wordsRead', wordsRead + 1); notifyListeners(); }
-  void resetProgress() { _p.setInt('wordsRead', 0); notifyListeners(); }
+  void addWordRead() {
+    _p.setInt('wordsRead', wordsRead + 1);
+    notifyListeners();
+  }
+
+  void resetProgress() {
+    _p.setInt('wordsRead', 0);
+    notifyListeners();
+  }
 
   int getLevelStars(int levelId) => _p.getInt('level_$levelId') ?? 0;
   void setLevelStars(int levelId, int stars) {
@@ -50,23 +66,40 @@ class AppSettings extends ChangeNotifier {
   }
 
   int get gamesPlayed => _p.getInt('gamesPlayed') ?? 0;
-  void addGamePlayed() { _p.setInt('gamesPlayed', gamesPlayed + 1); notifyListeners(); }
+  void addGamePlayed() {
+    _p.setInt('gamesPlayed', gamesPlayed + 1);
+    notifyListeners();
+  }
 
   int get perfectRounds => _p.getInt('perfectRounds') ?? 0;
-  void addPerfectRound() { _p.setInt('perfectRounds', perfectRounds + 1); notifyListeners(); }
+  void addPerfectRound() {
+    _p.setInt('perfectRounds', perfectRounds + 1);
+    notifyListeners();
+  }
 
   int get memoryWins => _p.getInt('memoryWins') ?? 0;
-  void addMemoryWin() { _p.setInt('memoryWins', memoryWins + 1); notifyListeners(); }
+  void addMemoryWin() {
+    _p.setInt('memoryWins', memoryWins + 1);
+    notifyListeners();
+  }
 
   int get memorySmartWins => _p.getInt('memorySmartWins') ?? 0;
-  void addMemorySmartWin() { _p.setInt('memorySmartWins', memorySmartWins + 1); notifyListeners(); }
+  void addMemorySmartWin() {
+    _p.setInt('memorySmartWins', memorySmartWins + 1);
+    notifyListeners();
+  }
 
   int get syllablesHeard => _p.getInt('syllablesHeard') ?? 0;
-  void addSyllablesHeard(int n) { _p.setInt('syllablesHeard', syllablesHeard + n); notifyListeners(); }
+  void addSyllablesHeard(int n) {
+    _p.setInt('syllablesHeard', syllablesHeard + n);
+    notifyListeners();
+  }
 
-  List<String> get seenAchievements => _p.getStringList('seenAchievements') ?? const [];
+  List<String> get seenAchievements =>
+      _p.getStringList('seenAchievements') ?? const [];
   void markAchievementsSeen(Iterable<String> ids) {
-    _p.setStringList('seenAchievements', {...seenAchievements, ...ids}.toList());
+    _p.setStringList(
+        'seenAchievements', {...seenAchievements, ...ids}.toList());
     notifyListeners();
   }
 
@@ -81,7 +114,9 @@ class AppSettings extends ChangeNotifier {
   }
 
   Set<int> get _learnedNumbers =>
-      (_p.getStringList('learnedNumbers') ?? const []).map(int.parse).toSet();
+      (_p.getStringList('learnedNumbers') ?? const [])
+          .map(int.parse)
+          .toSet();
   int get numbersLearned => _learnedNumbers.length;
   bool isNumberLearned(int digit) => _learnedNumbers.contains(digit);
   void markNumberLearned(int digit) {
@@ -91,8 +126,24 @@ class AppSettings extends ChangeNotifier {
   }
 
   int get countingWins => _p.getInt('countingWins') ?? 0;
-  void addCountingWin() { _p.setInt('countingWins', countingWins + 1); notifyListeners(); }
+  void addCountingWin() {
+    _p.setInt('countingWins', countingWins + 1);
+    notifyListeners();
+  }
 
   int get additionWins => _p.getInt('additionWins') ?? 0;
-  void addAdditionWin() { _p.setInt('additionWins', additionWins + 1); notifyListeners(); }
+  void addAdditionWin() {
+    _p.setInt('additionWins', additionWins + 1);
+    notifyListeners();
+  }
+
+  Set<String> get _readStories =>
+      (_p.getStringList('readStories') ?? const []).toSet();
+  int get storiesRead => _readStories.length;
+  bool isStoryRead(String id) => _readStories.contains(id);
+  void markStoryRead(String id) {
+    final s = _readStories..add(id);
+    _p.setStringList('readStories', s.toList());
+    notifyListeners();
+  }
 }
