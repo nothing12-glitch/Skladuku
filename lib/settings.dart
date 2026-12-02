@@ -10,6 +10,7 @@ class AppSettings extends ChangeNotifier {
   static Future<AppSettings> load() async =>
       AppSettings._(await SharedPreferences.getInstance());
 
+  // === Налаштування ===
   bool get upperCase => _p.getBool('upperCase') ?? false;
   set upperCase(bool v) {
     _p.setBool('upperCase', v);
@@ -28,6 +29,7 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  // === Прогрес читання ===
   int get wordsRead => _p.getInt('wordsRead') ?? 0;
   void addWordRead() {
     _p.setInt('wordsRead', wordsRead + 1);
@@ -39,6 +41,7 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  // === Рівні ===
   int getLevelStars(int levelId) => _p.getInt('level_$levelId') ?? 0;
   void setLevelStars(int levelId, int stars) {
     _p.setInt('level_$levelId', stars);
@@ -65,6 +68,7 @@ class AppSettings extends ChangeNotifier {
     return n;
   }
 
+  // === Ігри ===
   int get gamesPlayed => _p.getInt('gamesPlayed') ?? 0;
   void addGamePlayed() {
     _p.setInt('gamesPlayed', gamesPlayed + 1);
@@ -95,6 +99,7 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  // === Досягнення ===
   List<String> get seenAchievements =>
       _p.getStringList('seenAchievements') ?? const [];
   void markAchievementsSeen(Iterable<String> ids) {
@@ -103,6 +108,7 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  // === Азбука ===
   Set<String> get _learnedLetters =>
       (_p.getStringList('learnedLetters') ?? const []).toSet();
   int get lettersLearned => _learnedLetters.length;
@@ -113,6 +119,7 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  // === Лічба ===
   Set<int> get _learnedNumbers =>
       (_p.getStringList('learnedNumbers') ?? const [])
           .map(int.parse)
@@ -137,6 +144,7 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  // === Казки ===
   Set<String> get _readStories =>
       (_p.getStringList('readStories') ?? const []).toSet();
   int get storiesRead => _readStories.length;
@@ -145,5 +153,48 @@ class AppSettings extends ChangeNotifier {
     final s = _readStories..add(id);
     _p.setStringList('readStories', s.toList());
     notifyListeners();
+  }
+
+  // === 🔥 Щоденний streak ===
+  int get streakDays => _p.getInt('streakDays') ?? 0;
+
+  DateTime get lastPlayDate {
+    final ms = _p.getInt('lastPlayDate') ?? 0;
+    return ms == 0 ? DateTime(2000) : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  /// Викликається при кожному запуску застосунку.
+  /// Оновлює лічильник серії днів поспіль.
+  void updateStreak() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final last = lastPlayDate;
+    final lastDay = DateTime(last.year, last.month, last.day);
+
+    if (lastDay == today) return; // вже оновлено сьогодні
+
+    final diff = today.difference(lastDay).inDays;
+    if (diff == 1) {
+      // наступний день поспіль — збільшуємо серію
+      _p.setInt('streakDays', streakDays + 1);
+    } else if (diff > 1) {
+      // серія перервана — починаємо з 1
+      _p.setInt('streakDays', 1);
+    } else {
+      // перший запуск взагалі
+      _p.setInt('streakDays', 1);
+    }
+    _p.setInt('lastPlayDate', now.millisecondsSinceEpoch);
+    notifyListeners();
+  }
+
+  /// Бонусний множник за серію.
+  /// 3 дні = ×2, 7 днів = ×3, 14 днів = ×4, 30 днів = ×5
+  int get streakBonus {
+    if (streakDays >= 30) return 4;
+    if (streakDays >= 14) return 3;
+    if (streakDays >= 7) return 2;
+    if (streakDays >= 3) return 1;
+    return 0;
   }
 }
