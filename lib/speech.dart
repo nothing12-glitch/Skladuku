@@ -1,42 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 class Speech {
   Speech._();
-  static FlutterTts? _tts;
-  static bool _broken = false;
+  static final FlutterTts _tts = FlutterTts();
+  static bool _initialized = false;
 
-  static Future<void> init() async {
-    try {
-      final tts = FlutterTts();
-      await tts.awaitSpeakCompletion(true);
-      final ok = await tts.setLanguage('uk-UA');
-      if (ok != 1) await tts.setLanguage('uk');
-      await tts.setPitch(1.05);
-      _tts = tts;
-    } catch (_) {
-      _broken = true;
-    }
+  static Future<void> _ensureInit() async {
+    if (_initialized) return;
+    await _tts.setLanguage('uk-UA');
+    await _tts.setPitch(1.1);
+    await _tts.setSpeechRate(0.45);
+    _initialized = true;
   }
 
   static Future<void> say(String text, {double rate = 0.45}) async {
-    if (_broken) return;
-    final tts = _tts;
-    if (tts == null) return;
-    try {
-      await tts.stop();
-      await tts.setSpeechRate(rate);
-      await tts.speak(text.toLowerCase());
-    } catch (_) {
-      _broken = true;
-    }
+    await _ensureInit();
+    await _tts.setSpeechRate(rate);
+    await _tts.speak(text);
   }
 
   static Future<void> stop() async {
-    if (_broken) return;
-    try {
-      await _tts?.stop();
-    } catch (_) {
-      _broken = true;
-    }
+    await _tts.stop();
+  }
+
+  /// Короткий звук успіху (системний клік).
+  static Future<void> playSuccess() async {
+    await SystemSound.play(SystemSoundType.click);
+  }
+
+  /// Короткий звук помилки (системний клік).
+  static Future<void> playError() async {
+    await SystemSound.play(SystemSoundType.click);
   }
 }
