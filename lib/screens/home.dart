@@ -8,6 +8,7 @@ import '../widgets.dart';
 import 'alphabet_screen.dart';
 import 'math_screen.dart';
 import 'reading_hub.dart';
+import 'stories_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -41,8 +42,8 @@ class HomeScreen extends StatelessWidget {
                 subtitle: 'Склади, слова, мапа пригод',
                 color: AppColors.coral,
                 stars: settings.totalStars,
-                onTap: () => Navigator.push(
-                    context, MaterialPageRoute(builder: (_) => const ReadingHub())),
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const ReadingHub())),
               ),
               const SizedBox(height: 16),
               _SectionCard(
@@ -51,8 +52,8 @@ class HomeScreen extends StatelessWidget {
                 subtitle: 'Літери, звуки, віршики',
                 color: AppColors.teal,
                 stars: settings.lettersLearned,
-                onTap: () => Navigator.push(
-                    context, MaterialPageRoute(builder: (_) => const AlphabetScreen())),
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const AlphabetScreen())),
               ),
               const SizedBox(height: 16),
               _SectionCard(
@@ -61,8 +62,8 @@ class HomeScreen extends StatelessWidget {
                 subtitle: 'Цифри, рахунок, задачі',
                 color: AppColors.grape,
                 stars: settings.numbersLearned,
-                onTap: () => Navigator.push(
-                    context, MaterialPageRoute(builder: (_) => const MathScreen())),
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const MathScreen())),
               ),
               const SizedBox(height: 16),
               _SectionCard(
@@ -70,8 +71,9 @@ class HomeScreen extends StatelessWidget {
                 title: 'Казки',
                 subtitle: 'Читаємо разом',
                 color: AppColors.sky,
-                stars: 0,
-                onTap: null,
+                stars: settings.storiesRead,
+                onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const StoriesScreen())),
               ),
             ],
           ),
@@ -116,27 +118,34 @@ class _SectionCard extends StatelessWidget {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white)),
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white)),
                     const SizedBox(height: 2),
                     Text(subtitle,
                         style: TextStyle(
-                            fontSize: 14, color: Colors.white.withValues(alpha: 0.9))),
+                            fontSize: 14,
+                            color: Colors.white.withValues(alpha: 0.9))),
                   ],
                 ),
               ),
               if (stars > 0)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text('⭐ $stars',
                       style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white)),
                 ),
               if (isLocked)
-                const Icon(Icons.lock_outline_rounded, color: Colors.white70),
+                const Icon(Icons.lock_outline_rounded,
+                    color: Colors.white70),
             ],
           ),
         ),
