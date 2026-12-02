@@ -79,4 +79,4 @@ class AppSettings extends ChangeNotifier {
     _p.setStringList('learnedLetters', s.toList());
     notifyListeners();
   }
-}0m
+}
