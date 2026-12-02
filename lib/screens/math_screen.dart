@@ -174,14 +174,16 @@ class _NumberTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final learned = s.isNumberLearned(number.digit);
+    final paper = AppColors.paperOf(context);
+    final ink = AppColors.inkOf(context);
     return GestureDetector(
       onTap: () => _openNumber(context),
       child: Container(
         decoration: BoxDecoration(
-          color: learned ? AppColors.teal.withValues(alpha: 0.20) : AppColors.cream,
+          color: learned ? AppColors.teal.withValues(alpha: 0.20) : paper,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: learned ? AppColors.teal : AppColors.ink.withValues(alpha: 0.15),
+            color: learned ? AppColors.teal : ink.withValues(alpha: 0.15),
             width: 2,
           ),
         ),
@@ -190,8 +192,8 @@ class _NumberTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text('${number.digit}',
-                style: const TextStyle(
-                    fontSize: 40, fontWeight: FontWeight.w900, color: AppColors.ink)),
+                style: TextStyle(
+                    fontSize: 40, fontWeight: FontWeight.w900, color: ink)),
             const SizedBox(height: 4),
             Text(number.emoji, style: const TextStyle(fontSize: 24)),
           ],
@@ -241,6 +243,7 @@ class _NumberSheetState extends State<_NumberSheet> {
   @override
   Widget build(BuildContext context) {
     final n = widget.number;
+    final ink = AppColors.inkOf(context);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -257,8 +260,8 @@ class _NumberSheetState extends State<_NumberSheet> {
             ),
             const SizedBox(height: 20),
             Text('${n.digit}',
-                style: const TextStyle(
-                    fontSize: 120, fontWeight: FontWeight.w900, color: AppColors.ink)),
+                style: TextStyle(
+                    fontSize: 120, fontWeight: FontWeight.w900, color: ink)),
             const SizedBox(height: 12),
             Text(n.emoji, style: const TextStyle(fontSize: 64)),
             const SizedBox(height: 16),
