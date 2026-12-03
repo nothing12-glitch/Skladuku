@@ -1,0 +1,82 @@
+name: Commit Android Platform
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate android/
+        run: |
+          flutter create --platforms=android --org com.nothing12glitch --project-name skladuku _tmp
+          rm -rf android
+          cp -r _tmp/android .
+          rm -rf _tmp
+          sed -i 's|</manifest>|<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:label="skladuku"|android:label="Складуки"|' android/app/src/main/AndroidManifest.xml
+
+      - name: Patch conditional signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          kts = Path('android/app/build.gradle.kts')
+          if not kts.exists():
+              raise SystemExit('build.gradle.kts not found')
+          s = kts.read_text()
+          if 'keystorePropertiesFile' not in s:
+              s = ('import java.util.Properties\n'
+                   'import java.io.FileInputStream\n\n') + s
+              props = (
+                  'val keystorePropertiesFile = rootProject.file("key.properties")\n'
+                  'val keystoreProperties = Properties()\n'
+                  'if (keystorePropertiesFile.exists()) {\n'
+                  '    keystoreProperties.load(FileInputStream(keystorePropertiesFile))\n'
+                  '}\n\n'
+              )
+              s = s.replace('android {', props + 'android {', 1)
+              signing = (
+                  '    signingConfigs {\n'
+                  '        if (keystorePropertiesFile.exists()) {\n'
+                  '            create("release") {\n'
+                  '                keyAlias = keystoreProperties["keyAlias"] as String\n'
+                  '                keyPassword = keystoreProperties["keyPassword"] as String\n'
+                  '                storeFile = file(keystoreProperties["storeFile"] as String)\n'
+                  '                storePassword = keystoreProperties["storePassword"] as String\n'
+                  '            }\n'
+                  '        }\n'
+                  '    }\n\n'
+              )
+              s = s.replace('    buildTypes {', signing + '    buildTypes {', 1)
+              s = s.replace('signingConfig = signingConfigs.getByName("debug")',
+                            'signingConfig = if (keystorePropertiesFile.exists()) '
+                            'signingConfigs.getByName("release") else '
+                            'signingConfigs.getByName("debug")')
+              kts.write_text(s)
+              print('patched build.gradle.kts')
+          else:
+              print('already patched')
+          PY
+
+      - name: Commit android/ into repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add android/
+          git commit -m "Add Android platform files (F-Droid/IzzyOnDroid ready)" || echo "nothing to commit"
+          git push
