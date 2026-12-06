@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../lib/alphabet_data.dart';
-import '../lib/math_data.dart';
-import '../lib/stories_data.dart';
+import 'package:skladuku/alphabet_data.dart';
+import 'package:skladuku/math_data.dart';
+import 'package:skladuku/stories_data.dart';
 
 void main() {
   final items = <Map<String, String>>[];
