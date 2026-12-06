@@ -22,27 +22,27 @@ jobs:
       - name: Download Nunito variable font and license
         run: |
           mkdir -p assets/fonts
-          curl -fsSL -o /tmp/Nunito-var.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
-          curl -fsSL -o assets/fonts/OFL.txt "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/OFL.txt"
+          curl -fsSL --retry 4 --retry-delay 2 \
+            -o /tmp/Nunito-var.ttf \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+          curl -fsSL --retry 4 --retry-delay 2 \
+            -o assets/fonts/OFL.txt \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/OFL.txt"
+          python3 -c "from fontTools.ttLib import TTFont; f=TTFont('/tmp/Nunito-var.ttf'); print('axes:', [a.axisTag for a in f['fvar'].axes])"
 
       - name: Instantiate static weights
         run: |
-          python3 - <<'PY'
-          from fontTools.ttLib import TTFont
-          from fontTools import instancer
-          weights = {400: 'Regular', 600: 'SemiBold', 700: 'Bold',
-                     800: 'ExtraBold', 900: 'Black'}
-          for w, name in weights.items():
-              f = TTFont('/tmp/Nunito-var.ttf')
-              inst = instancer.instantiateVariableFont(f, {'wght': w})
-              inst.save(f'assets/fonts/Nunito-{name}.ttf')
-              print('wrote Nunito-' + name + '.ttf')
-          PY
+          fonttools varLib.instancer /tmp/Nunito-var.ttf wght=400 -o assets/fonts/Nunito-Regular.ttf
+          fonttools varLib.instancer /tmp/Nunito-var.ttf wght=600 -o assets/fonts/Nunito-SemiBold.ttf
+          fonttools varLib.instancer /tmp/Nunito-var.ttf wght=700 -o assets/fonts/Nunito-Bold.ttf
+          fonttools varLib.instancer /tmp/Nunito-var.ttf wght=800 -o assets/fonts/Nunito-ExtraBold.ttf
+          fonttools varLib.instancer /tmp/Nunito-var.ttf wght=900 -o assets/fonts/Nunito-Black.ttf
+          ls -l assets/fonts
 
       - name: Commit fonts into repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/fonts
+          git add -f assets/fonts
           git commit -m "Bundle offline Nunito fonts (OFL license)" || echo "nothing to commit"
           git push
