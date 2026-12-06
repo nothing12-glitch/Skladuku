@@ -31,7 +31,12 @@ int gridColumns(
 }
 
 class AdaptiveWidth extends StatelessWidget {
-  const AdaptiveWidth({super.key, required this.maxWidth, required this.child});
+  const AdaptiveWidth({
+    super.key,
+    this.maxWidth = 1000,
+    required this.child,
+  });
+
   final double maxWidth;
   final Widget child;
 
