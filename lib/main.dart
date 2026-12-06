@@ -1,15 +1,29 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'settings.dart';
+import 'speech.dart';
 import 'theme.dart';
 import 'screens/home.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final settings = await AppSettings.load();
-  settings.updateStreak(); // 🔥 оновлюємо серію днів при кожному запуску
+  settings.updateStreak();
+  await Speech.init();
   runApp(App(settings: settings));
+}
+
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      };
 }
 
 class App extends StatelessWidget {
@@ -27,6 +41,18 @@ class App extends StatelessWidget {
         darkTheme: AppTheme.dark(),
         themeMode: settings.themeMode,
         home: const HomeScreen(),
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          return MediaQuery(
+            data: mq.copyWith(
+              textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.3),
+            ),
+            child: ScrollConfiguration(
+              behavior: const _AppScrollBehavior(),
+              child: child!,
+            ),
+          );
+        },
       ),
     );
   }
