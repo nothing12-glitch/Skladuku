@@ -3,12 +3,15 @@ import 'package:provider/provider.dart';
 
 import '../responsive.dart';
 import '../settings.dart';
+import '../speech.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'alphabet_screen.dart';
+import 'achievements_screen.dart';
 import 'math_screen.dart';
 import 'reading_hub.dart';
 import 'stories_screen.dart';
+import 'voice_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -19,126 +22,161 @@ class HomeScreen extends StatelessWidget {
     final wide = screenSizeOf(context) != ScreenSize.compact;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Складуки 🦉')),
-      body: AdaptiveWidth(
-        maxWidth: 800,
-        child: LayoutBuilder(
-          builder: (context, c) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: c.maxHeight),
-              child: Padding(
-                padding: EdgeInsets.all(wide ? 32 : 20),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('🦉', style: TextStyle(fontSize: wide ? 100 : 80)),
-                    const SizedBox(height: 12),
-                    if (settings.streakDays > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: AppColors.coral.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('🔥', style: TextStyle(fontSize: 24)),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${settings.streakDays} дн. поспіль',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                color: AppColors.coral,
-                              ),
-                            ),
-                            if (settings.streakBonus > 0) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: AppColors.teal,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  '×${settings.streakBonus + 1}',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    if (settings.streakDays > 0) const SizedBox(height: 12),
-                    Text('Привіт! Обери гру 👇',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 24),
-                    _SectionCard(
-                      emoji: '📖',
-                      title: 'Читання',
-                      subtitle: 'Склади, слова, мапа пригод',
-                      color: AppColors.coral,
-                      stars: settings.totalStars,
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const ReadingHub())),
-                    ),
-                    const SizedBox(height: 16),
-                    _SectionCard(
-                      emoji: '🔤',
-                      title: 'Азбука',
-                      subtitle: 'Літери, звуки, віршики',
-                      color: AppColors.teal,
-                      stars: settings.lettersLearned,
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const AlphabetScreen())),
-                    ),
-                    const SizedBox(height: 16),
-                    _SectionCard(
-                      emoji: '🔢',
-                      title: 'Лічба',
-                      subtitle: 'Цифри, рахунок, задачі',
-                      color: AppColors.grape,
-                      stars: settings.numbersLearned,
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const MathScreen())),
-                    ),
-                    const SizedBox(height: 16),
-                    _SectionCard(
-                      emoji: '📚',
-                      title: 'Казки',
-                      subtitle: 'Читаємо разом',
-                      color: AppColors.sky,
-                      stars: settings.storiesRead,
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const StoriesScreen())),
-                    ),
-                  ],
-                ),
-              ),
+      appBar: AppBar(
+        title: const Text('Складуки 🦉'),
+        actions: [
+          ValueListenableBuilder<bool>(
+            valueListenable: Speech.muted,
+            builder: (context, muted, _) => IconButton(
+              tooltip: muted ? 'Увімкнути звук' : 'Вимкнути звук',
+              icon: Icon(muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
+              onPressed: () => Speech.setMuted(!muted),
             ),
+          ),
+          IconButton(
+            tooltip: 'Голос',
+            icon: const Icon(Icons.record_voice_over_rounded),
+            onPressed: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const VoiceScreen())),
+          ),
+          IconButton(
+            tooltip: 'Досягнення',
+            icon: const Icon(Icons.emoji_events_outlined),
+            onPressed: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const AchievementsScreen())),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: AdaptiveWidth(
+          maxWidth: 1000,
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final twoCols = c.maxWidth >= 680;
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: c.maxHeight),
+                  child: Padding(
+                    padding: EdgeInsets.all(wide ? 28 : 18),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('🦉', style: TextStyle(fontSize: wide ? 96 : 76)),
+                        const SizedBox(height: 10),
+                        if (settings.streakDays > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppColors.coral.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text('🔥', style: TextStyle(fontSize: 22)),
+                                const SizedBox(width: 8),
+                                Text('${settings.streakDays} дн. поспіль',
+                                    style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.coral)),
+                                if (settings.streakBonus > 0) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.teal,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text('×${settings.streakBonus + 1}',
+                                        style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white)),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        const SizedBox(height: 10),
+                        Text('Привіт! Обери гру 👇',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 20),
+                        if (twoCols)
+                          GridView.count(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16,
+                            childAspectRatio: 2.3,
+                            children: _cards(context, settings, dense: false),
+                          )
+                        else
+                          Column(
+                            children: [
+                              for (var i = 0; i < _cards(context, settings, dense: true).length; i++) ...[
+                                SizedBox(height: 112, child: _cards(context, settings, dense: true)[i]),
+                                if (i < 3) const SizedBox(height: 14),
+                              ],
+                            ],
+                          ),
+                        const SizedBox(height: 12),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _cards(BuildContext context, AppSettings s, {required bool dense}) {
+    return [
+      _SectionCard(
+        emoji: '📖',
+        title: 'Читання',
+        subtitle: 'Склади, слова, мапа пригод',
+        color: AppColors.coral,
+        stars: s.totalStars,
+        dense: dense,
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingHub())),
+      ),
+      _SectionCard(
+        emoji: '🔤',
+        title: 'Азбука',
+        subtitle: 'Літери, звуки, віршики',
+        color: AppColors.teal,
+        stars: s.lettersLearned,
+        dense: dense,
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AlphabetScreen())),
+      ),
+      _SectionCard(
+        emoji: '🔢',
+        title: 'Лічба',
+        subtitle: 'Цифри, рахунок, задачі',
+        color: AppColors.grape,
+        stars: s.numbersLearned,
+        dense: dense,
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MathScreen())),
+      ),
+      _SectionCard(
+        emoji: '📚',
+        title: 'Казки',
+        subtitle: 'Читаємо разом',
+        color: AppColors.sky,
+        stars: s.storiesRead,
+        dense: dense,
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoriesScreen())),
+      ),
+    ];
   }
 }
 
@@ -150,62 +188,57 @@ class _SectionCard extends StatelessWidget {
     required this.color,
     required this.stars,
     required this.onTap,
+    required this.dense,
   });
   final String emoji, title, subtitle;
   final Color color;
   final int stars;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
-    final isLocked = onTap == null;
-    return SizedBox(
-      height: 100,
-      child: TapTile(
-        color: isLocked ? Colors.grey.shade400 : color,
-        onTap: onTap ?? () {},
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 44)),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white)),
-                    const SizedBox(height: 2),
-                    Text(subtitle,
-                        style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white.withValues(alpha: 0.9))),
-                  ],
-                ),
-              ),
-              if (stars > 0)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text('⭐ $stars',
-                      style: const TextStyle(
-                          fontSize: 14,
+    return TapTile(
+      color: color,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Row(
+          children: [
+            Text(emoji, style: TextStyle(fontSize: dense ? 42 : 52)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: TextStyle(
+                          fontSize: dense ? 21 : 24,
                           fontWeight: FontWeight.w900,
                           color: Colors.white)),
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: dense ? 13 : 14,
+                          color: Colors.white.withValues(alpha: 0.9))),
+                ],
+              ),
+            ),
+            if (stars > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              if (isLocked)
-                const Icon(Icons.lock_outline_rounded, color: Colors.white70),
-            ],
-          ),
+                child: Text('⭐ $stars',
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
+              ),
+          ],
         ),
       ),
     );
