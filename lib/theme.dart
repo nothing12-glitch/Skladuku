@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const cream = Color(0xFFFFF8EF);
@@ -20,14 +19,10 @@ class AppColors {
   };
 
   static Color paperOf(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.light
-          ? cream
-          : const Color(0xFF2A2438);
+      Theme.of(context).brightness == Brightness.light ? cream : const Color(0xFF2A2438);
 
   static Color inkOf(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.light
-          ? ink
-          : Colors.white;
+      Theme.of(context).brightness == Brightness.light ? ink : Colors.white;
 }
 
 class AppTheme {
@@ -37,39 +32,43 @@ class AppTheme {
   static ThemeData _build(Brightness b) {
     const seed = AppColors.coral;
     final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: b);
-
-    final darkSurface = b == Brightness.dark
-        ? const Color(0xFF1A1625)
-        : null;
-    final darkSurfaceContainer = b == Brightness.dark
-        ? const Color(0xFF252033)
-        : null;
+    final darkSurface = b == Brightness.dark ? const Color(0xFF1A1625) : null;
+    final darkContainer = b == Brightness.dark ? const Color(0xFF252033) : null;
 
     final base = ThemeData(
       colorScheme: scheme.copyWith(
         surface: darkSurface ?? scheme.surface,
-        surfaceContainer: darkSurfaceContainer ?? scheme.surfaceContainer,
-        surfaceContainerHigh:
-            (darkSurfaceContainer ?? scheme.surfaceContainer).withValues(alpha: 1),
+        surfaceContainer: darkContainer ?? scheme.surfaceContainer,
       ),
     );
+    final ink = b == Brightness.light ? AppColors.ink : Colors.white;
 
     return base.copyWith(
       scaffoldBackgroundColor: b == Brightness.light ? AppColors.cream : AppColors.night,
-      textTheme: GoogleFonts.nunitoTextTheme(base.textTheme),
+      textTheme: base.textTheme.apply(fontFamily: 'Nunito'),
+      scrollbarTheme: ScrollbarThemeData(
+        thumbColor: WidgetStatePropertyAll(AppColors.coral.withValues(alpha: 0.65)),
+        trackColor: WidgetStatePropertyAll(ink.withValues(alpha: 0.06)),
+        thickness: const WidgetStatePropertyAll(8),
+        radius: const Radius.circular(8),
+        thumbVisibility: const WidgetStatePropertyAll(true),
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: b == Brightness.light
-            ? AppColors.cream.withValues(alpha: 0.95)
-            : AppColors.night.withValues(alpha: 0.95),
-        foregroundColor: b == Brightness.light ? AppColors.ink : Colors.white,
+        backgroundColor: (b == Brightness.light ? AppColors.cream : AppColors.night)
+            .withValues(alpha: 0.95),
+        foregroundColor: ink,
         elevation: 0,
         centerTitle: true,
         scrolledUnderElevation: 2,
-        titleTextStyle: GoogleFonts.nunito(
+        titleTextStyle: TextStyle(
+          fontFamily: 'Nunito',
           fontSize: 22,
           fontWeight: FontWeight.w900,
-          color: b == Brightness.light ? AppColors.ink : Colors.white,
+          color: ink,
         ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -79,19 +78,20 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: b == Brightness.light
-            ? AppColors.coral.withValues(alpha: 0.15)
-            : AppColors.coral.withValues(alpha: 0.25),
-        labelStyle: TextStyle(
-          color: b == Brightness.light ? AppColors.ink : Colors.white,
-          fontWeight: FontWeight.w700,
-        ),
+        backgroundColor: AppColors.coral.withValues(alpha: b == Brightness.light ? 0.15 : 0.25),
+        labelStyle: TextStyle(color: ink, fontWeight: FontWeight.w700),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
         ),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: AppColors.coral,
+        thumbColor: AppColors.coral,
+        inactiveTrackColor: ink.withValues(alpha: 0.15),
       ),
     );
   }
