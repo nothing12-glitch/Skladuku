@@ -1,0 +1,75 @@
+name: Bundle Ukrainian Voice
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install edge-tts
+        run: pip install edge-tts
+
+      - run: flutter pub get
+
+      - name: Export utterance manifest
+        run: dart run tool/export_voice_manifest.dart
+
+      - name: Synthesize Ukrainian neural audio
+        run: |
+          python3 - <<'PY'
+          import asyncio, json, os
+          import edge_tts
+
+          os.makedirs('assets/voice', exist_ok=True)
+          items = json.load(open('build/voice_manifest.json', encoding='utf-8'))
+          manifest = {}
+
+          def norm(t):
+              return ' '.join(t.split())
+
+          async def one(it):
+              for attempt in range(4):
+                  try:
+                      c = edge_tts.Communicate(it['text'], 'uk-UA-PolinaNeural', rate='-10%')
+                      await c.save(f"assets/voice/{it['id']}.mp3")
+                      return True
+                  except Exception:
+                      await asyncio.sleep(1.5 * (attempt + 1))
+              return False
+
+          async def main():
+              sem = asyncio.Semaphore(4)
+              async def wrap(it):
+                  async with sem:
+                      if await one(it):
+                          manifest[norm(it['text'])] = it['id'] + '.mp3'
+              await asyncio.gather(*(wrap(i) for i in items))
+              with open('assets/voice/manifest.json', 'w', encoding='utf-8') as f:
+                  json.dump(manifest, f, ensure_ascii=False)
+              print('synthesized', len(manifest), 'of', len(items))
+
+          asyncio.run(main())
+          PY
+
+      - name: Commit bundled voice
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f assets/voice
+          git commit -m "Bundle offline Ukrainian neural voice (cross-platform)" || echo "nothing to commit"
+          git push
