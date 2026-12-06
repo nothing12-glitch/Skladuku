@@ -3,44 +3,46 @@ import 'package:flutter/material.dart';
 enum ScreenSize { compact, medium, expanded }
 
 ScreenSize screenSizeOf(BuildContext context) {
-  final width = MediaQuery.sizeOf(context).width;
-  if (width < 600) return ScreenSize.compact;
-  if (width < 1024) return ScreenSize.medium;
+  final w = MediaQuery.sizeOf(context).width;
+  if (w < 600) return ScreenSize.compact;
+  if (w < 1024) return ScreenSize.medium;
   return ScreenSize.expanded;
 }
 
-double contentMaxWidth(BuildContext context) => switch (screenSizeOf(context)) {
-      ScreenSize.compact => double.infinity,
-      ScreenSize.medium => 720,
-      ScreenSize.expanded => 1000,
-    };
+bool isWide(BuildContext context) => screenSizeOf(context) != ScreenSize.compact;
+
+bool isLandscape(BuildContext context) =>
+    MediaQuery.sizeOf(context).width > MediaQuery.sizeOf(context).height;
+
+int gridColumns(
+  BuildContext context, {
+  required int compact,
+  required int medium,
+  required int expanded,
+}) {
+  switch (screenSizeOf(context)) {
+    case ScreenSize.compact:
+      return compact;
+    case ScreenSize.medium:
+      return medium;
+    case ScreenSize.expanded:
+      return expanded;
+  }
+}
 
 class AdaptiveWidth extends StatelessWidget {
-  const AdaptiveWidth({super.key, required this.child, this.maxWidth});
+  const AdaptiveWidth({super.key, required this.maxWidth, required this.child});
+  final double maxWidth;
   final Widget child;
-  final double? maxWidth;
 
   @override
   Widget build(BuildContext context) {
-    final w = maxWidth ?? contentMaxWidth(context);
-    if (w == double.infinity) return child;
-    return Center(
+    return Align(
+      alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: w),
-        child: child,
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: SizedBox(width: double.infinity, child: child),
       ),
     );
   }
 }
-
-int gridColumns(
-  BuildContext context, {
-  int compact = 2,
-  int medium = 3,
-  int expanded = 4,
-}) =>
-    switch (screenSizeOf(context)) {
-      ScreenSize.compact => compact,
-      ScreenSize.medium => medium,
-      ScreenSize.expanded => expanded,
-    };
