@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'bundled_voice.dart';
+
 class TtsVoice {
   const TtsVoice(this.name, this.locale, this.score);
   final String name;
@@ -46,9 +48,10 @@ class Speech {
   static final ValueNotifier<TtsVoice?> selected = ValueNotifier<TtsVoice?>(null);
   static final ValueNotifier<double> rate = ValueNotifier<double>(0.42);
   static final ValueNotifier<double> pitch = ValueNotifier<double>(1.0);
+  static final ValueNotifier<bool> bundled = ValueNotifier<bool>(false);
 
   static bool get ready => _ready;
-  static bool get ukAvailable => voices.value.any((v) => v.isUk);
+  static bool get ukAvailable => bundled.value || voices.value.any((v) => v.isUk);
 
   static String get platformName {
     if (kIsWeb) return 'web';
@@ -61,6 +64,10 @@ class Speech {
   }
 
   static String get platformHelp {
+    if (bundled.value) {
+      return 'Вбудований український голос активний — однакове природне звучання на Linux, '
+          'Windows, Android, iOS та у браузері, без системних голосів.';
+    }
     switch (platformName) {
       case 'linux':
         return 'Linux / Bazzite: озвучку дає speech-dispatcher. Встановіть espeak-ng та '
@@ -92,6 +99,9 @@ class Speech {
     rate.value = _prefs?.getDouble('ttsRate') ?? _defaultRate();
     pitch.value = _prefs?.getDouble('ttsPitch') ?? 1.0;
 
+    await BundledVoice.instance.load();
+    bundled.value = BundledVoice.instance.available;
+
     await _tts.awaitSpeakCompletion(true);
     _tts.setCompletionHandler(() => _finish());
     _tts.setErrorHandler((dynamic _) => _finish());
@@ -99,9 +109,9 @@ class Speech {
 
     await refreshVoices();
     _ready = true;
-    status.value = ukAvailable
-        ? 'Український голос активний'
-        : 'Український голос не знайдено';
+    status.value = bundled.value
+        ? 'Вбудований український голос активний'
+        : (ukAvailable ? 'Український голос активний' : 'Український голос не знайдено');
   }
 
   static double _defaultRate() {
@@ -186,9 +196,9 @@ class Speech {
       await _tts.setSpeechRate(rate.value);
       await _tts.setPitch(pitch.value);
     } catch (_) {}
-    status.value = ukAvailable
-        ? 'Український голос активний'
-        : 'Український голос не знайдено';
+    status.value = bundled.value
+        ? 'Вбудований український голос активний'
+        : (ukAvailable ? 'Український голос активний' : 'Український голос не знайдено');
   }
 
   static Future<void> chooseVoice(TtsVoice v) async {
@@ -245,6 +255,7 @@ class Speech {
       await Future<void>.delayed(Duration(milliseconds: ms));
       return;
     }
+    if (await BundledVoice.instance.tryPlay(text, rate: r)) return;
     await stop();
     try {
       await _tts.setSpeechRate(r);
@@ -262,6 +273,7 @@ class Speech {
   }
 
   static Future<void> stop() async {
+    await BundledVoice.instance.stop();
     try {
       await _tts.stop();
     } catch (_) {}
