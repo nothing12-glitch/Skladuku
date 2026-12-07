@@ -1,33 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="uk">
 <head>
-  <base href="/Skladuku/">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Складуки — вчимося читати по складах">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Складуки — український тренажер читання по складах для дошкільнят. Офлайн, без реклами, без трекерів.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- PWA: встановлення як додаток -->
   <meta name="theme-color" content="#FF7A59">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Складуки">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icons/Icon-192.png">
-  <title>Складуки</title>
-  <style>
-    html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      touch-action: none;
-      overscroll-behavior: none;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    flt-glass-pane, flutter-view {
-      touch-action: none;
-    }
-  </style>
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Складуки 🦉</title>
 </head>
 <body>
+  <!-- Flutter bootstrap: сам підтягує engine, main.dart.js і реєструє service worker (офлайн) -->
   <script src="flutter_bootstrap.js" async></script>
+
+  <noscript>
+    <div style="font-family: sans-serif; text-align: center; padding: 40px;">
+      <h1>Складуки 🦉</h1>
+      <p>Для роботи застосунку потрібен увімкнений JavaScript.</p>
+    </div>
+  </noscript>
 </body>
 </html>
