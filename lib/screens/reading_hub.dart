@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'map.dart';
 import 'achievements_screen.dart';
+import 'pairs_screen.dart';
 import 'settings.dart';
 
 class ReadingHub extends StatelessWidget {
@@ -48,6 +49,27 @@ class ReadingHub extends StatelessWidget {
                 Text('Мапа пригод',
                     style: TextStyle(
                         fontSize: wide ? 25 : 21,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          height: 64,
+          child: TapTile(
+            color: AppColors.grape,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PairsScreen())),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text('🧩', style: TextStyle(fontSize: wide ? 30 : 26)),
+                const SizedBox(width: 10),
+                Text('Знайди пару',
+                    style: TextStyle(
+                        fontSize: wide ? 22 : 19,
                         fontWeight: FontWeight.w900,
                         color: Colors.white)),
               ],
