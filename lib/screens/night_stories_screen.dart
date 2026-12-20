@@ -5,7 +5,6 @@ import '../achievements.dart';
 import '../responsive.dart';
 import '../settings.dart';
 import '../speech.dart';
-import '../theme.dart';
 
 class _Speaker {
   const _Speaker(this.emoji, this.name, this.pitch);
