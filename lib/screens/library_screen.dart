@@ -5,8 +5,10 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'dictionary_screen.dart';
 import 'holidays_screen.dart';
+import 'karaoke_screen.dart';
 import 'night_stories_screen.dart';
 import 'riddles_screen.dart';
+import 'sound_screen.dart';
 import 'stories_screen.dart';
 import 'tracing_screen.dart';
 import 'twisters_screen.dart';
@@ -25,6 +27,8 @@ class LibraryScreen extends StatelessWidget {
       _tile(context, '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, const TwistersScreen()),
       _tile(context, '🎄', 'Свята', 'Різдво, Великдень, Незалежність', const Color(0xFFFFA94D), const HolidaysScreen()),
       _tile(context, '✍️', 'Прописи', 'Обводь літери й цифри пальцем', const Color(0xFF4DABF7), const TracingScreen()),
+      _tile(context, '🎤', 'Караоке', 'Читай по складах разом із голосом', const Color(0xFF20C997), const KaraokeScreen()),
+      _tile(context, '🎭', 'Голоси', 'Герої та колискова-фон', const Color(0xFF9775FA), const SoundScreen()),
     ];
 
     return Scaffold(
