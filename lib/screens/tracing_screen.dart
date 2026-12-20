@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -121,23 +122,21 @@ class _TracingScreenState extends State<TracingScreen> {
     });
     if (stars >= 2) {
       Speech.playSuccess();
-      Speech.say(msg);
-    } else {
-      Speech.say(msg);
     }
+    Speech.say(msg);
   }
 
   Future<Uint8List?> _glyphBytes(double side) async {
     final s = side.toInt();
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
-    final builder = ui.ParagraphBuilder(ui.ParagraphStyle(
-      textAlign: TextAlign.center,
-      fontSize: side * 0.72,
-      fontWeight: FontWeight.w900,
-      fontFamily: 'Nunito',
-    ))
-      ..pushStyle(ui.TextStyle(color: const Color(0xFFFFFFFF)))
+    final builder = ui.ParagraphBuilder(ui.ParagraphStyle(textAlign: ui.TextAlign.center))
+      ..pushStyle(ui.TextStyle(
+        color: const Color(0xFFFFFFFF),
+        fontSize: side * 0.72,
+        fontWeight: ui.FontWeight.w900,
+        fontFamily: 'Nunito',
+      ))
       ..addText(_glyph);
     final para = builder.build()..layout(ui.ParagraphConstraints(width: side));
     canvas.drawParagraph(para, Offset(0, (side - para.height) / 2));
