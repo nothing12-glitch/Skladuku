@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'alphabet_screen.dart';
 import 'achievements_screen.dart';
+import 'library_screen.dart';
 import 'math_screen.dart';
 import 'reading_hub.dart';
 import 'stories_screen.dart';
@@ -52,7 +53,7 @@ class HomeScreen extends StatelessWidget {
           maxWidth: 1000,
           child: LayoutBuilder(
             builder: (context, c) {
-              final twoCols = c.maxWidth >= 680;
+              final cards = _cards(context, settings, dense: !wide);
               return SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: c.maxHeight),
@@ -106,7 +107,7 @@ class HomeScreen extends StatelessWidget {
                                 .headlineSmall
                                 ?.copyWith(fontWeight: FontWeight.w900)),
                         const SizedBox(height: 20),
-                        if (twoCols)
+                        if (c.maxWidth >= 680)
                           GridView.count(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -119,9 +120,9 @@ class HomeScreen extends StatelessWidget {
                         else
                           Column(
                             children: [
-                              for (var i = 0; i < _cards(context, settings, dense: true).length; i++) ...[
-                                SizedBox(height: 112, child: _cards(context, settings, dense: true)[i]),
-                                if (i < 3) const SizedBox(height: 14),
+                              for (var i = 0; i < cards.length; i++) ...[
+                                SizedBox(height: 112, child: cards[i]),
+                                if (i < cards.length - 1) const SizedBox(height: 14),
                               ],
                             ],
                           ),
@@ -175,6 +176,15 @@ class HomeScreen extends StatelessWidget {
         stars: s.storiesRead,
         dense: dense,
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoriesScreen())),
+      ),
+      _SectionCard(
+        emoji: '🗃️',
+        title: 'Бібліотека',
+        subtitle: 'Словник, загадки, прописи, свята',
+        color: const Color(0xFFFFA94D),
+        stars: s.storiesRead,
+        dense: dense,
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LibraryScreen())),
       ),
     ];
   }
