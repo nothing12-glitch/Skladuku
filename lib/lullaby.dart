@@ -16,7 +16,7 @@ class Lullaby {
       _player = AudioPlayer();
       await _player!.setReleaseMode(ReleaseMode.loop);
       await _player!.setVolume(volume.value);
-      await _player!.play(AssetSource('audio/lullaby.wav'));
+      await _player!.play(AssetSource('voice/lullaby.wav'));
       playing.value = true;
     } catch (_) {
       playing.value = false;
