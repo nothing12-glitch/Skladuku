@@ -12,11 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -24,46 +19,77 @@ jobs:
       - name: Install edge-tts
         run: pip install edge-tts
 
-      - run: flutter pub get
-
-      - name: Export utterance manifest
-        run: dart run tool/export_voice_manifest.dart
-
-      - name: Synthesize Ukrainian neural audio
+      - name: Generate bundled voice for ALL content
         run: |
           python3 - <<'PY'
-          import asyncio, json, os
+          import asyncio, json, re, os, glob
+          from pathlib import Path
           import edge_tts
 
-          os.makedirs('assets/voice', exist_ok=True)
-          items = json.load(open('build/voice_manifest.json', encoding='utf-8'))
+          VOICE = 'uk-UA-PolinaNeural'
+          OUT = 'assets/voice'
+          os.makedirs(OUT, exist_ok=True)
+          for f in glob.glob(os.path.join(OUT, '*.mp3')):
+              os.unlink(f)
+
+          CYR = re.compile(r'[А-Яа-яІіЇїЄєҐґ]')
+          def norm(s):
+              s = s.lower().replace('’', "'").replace('‘', "'").replace('`', "'").replace('´', "'")
+              s = re.sub(r"[^а-яіїєґa-z' -]+", ' ', s)
+              return re.sub(r'\s+', ' ', s).strip()
+
+          phrases = {}
+          for p in Path('lib').rglob('*.dart'):
+              txt = p.read_text(encoding='utf-8')
+              for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'", txt):
+                  s = m.group(1).replace("\\'", "'")
+                  if CYR.search(s) and len(s) >= 2 and '$' not in s:
+                      k = norm(s)
+                      if k:
+                          phrases.setdefault(k, (s, 1.0))
+              for m in re.finditer(r'"((?:[^"\\\n]|\\.)*)"', txt):
+                  s = m.group(1).replace('\\"', '"')
+                  if CYR.search(s) and len(s) >= 2 and '$' not in s:
+                      k = norm(s)
+                      if k:
+                          phrases.setdefault(k, (s, 1.0))
+
+          # character timbres: night tales speakers
+          night = Path('lib/screens/night_stories_screen.dart').read_text(encoding='utf-8')
+          sp = {}
+          for m in re.finditer(r"const _(\w+) = _Speaker\('([^']*)', '([^']*)', ([\d.]+)\)", night):
+              sp[m.group(1)] = float(m.group(4))
+          for m in re.finditer(r"_Line\(_(\w+), '((?:[^'\\]|\\.)*)'\)", night):
+              s = m.group(2).replace("\\'", "'")
+              k = norm(s)
+              if k:
+                  phrases[k] = (s, sp.get(m.group(1), 1.0))
+
+          # character timbres: hero preview lines
+          sound = Path('lib/screens/sound_screen.dart').read_text(encoding='utf-8')
+          for m in re.finditer(r"_Hero\('([^']*)', '([^']*)', ([\d.]+), '((?:[^'\\]|\\.)*)'\)", sound):
+              s = m.group(4).replace("\\'", "'")
+              k = norm(s)
+              if k:
+                  phrases[k] = (s, float(m.group(3)))
+
           manifest = {}
-
-          def norm(t):
-              return ' '.join(t.split())
-
-          async def one(it):
-              for attempt in range(4):
-                  try:
-                      c = edge_tts.Communicate(it['text'], 'uk-UA-PolinaNeural', rate='-10%')
-                      await c.save(f"assets/voice/{it['id']}.mp3")
-                      return True
-                  except Exception:
-                      await asyncio.sleep(1.5 * (attempt + 1))
-              return False
+          sem = asyncio.Semaphore(8)
+          async def gen(i, item):
+              k, (text, pitch) = item
+              fn = f'{i:04d}.mp3'
+              hz = int(round((pitch - 1.0) * 40))
+              async with sem:
+                  await edge_tts.Communicate(text, VOICE, rate='-10%', pitch=f'{hz:+d}Hz').save(os.path.join(OUT, fn))
+              manifest[k] = fn
 
           async def main():
-              sem = asyncio.Semaphore(4)
-              async def wrap(it):
-                  async with sem:
-                      if await one(it):
-                          manifest[norm(it['text'])] = it['id'] + '.mp3'
-              await asyncio.gather(*(wrap(i) for i in items))
-              with open('assets/voice/manifest.json', 'w', encoding='utf-8') as f:
-                  json.dump(manifest, f, ensure_ascii=False)
-              print('synthesized', len(manifest), 'of', len(items))
-
+              await asyncio.gather(*(gen(i, it) for i, it in enumerate(sorted(phrases.items()))))
           asyncio.run(main())
+
+          with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=0)
+          print('generated', len(manifest), 'phrases')
           PY
 
       - name: Commit bundled voice
@@ -71,5 +97,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f assets/voice
-          git commit -m "Bundle offline Ukrainian neural voice (cross-platform)" || echo "nothing to commit"
+          git commit -m "Bundle full Ukrainian voice (all content + character timbres)" || echo "nothing to commit"
           git push
