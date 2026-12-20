@@ -150,7 +150,7 @@ class NightStoriesScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: GestureDetector(
                     onTap: () => Navigator.push(
-                        context, MaterialPageRoute(builder: (_) => NightReader(tale: t))),
+                        context, MaterialPageRoute(builder: (_) => _NightReader(tale: t))),
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -189,14 +189,14 @@ class NightStoriesScreen extends StatelessWidget {
   }
 }
 
-class NightReader extends StatefulWidget {
-  const NightReader({super.key, required this.tale});
+class _NightReader extends StatefulWidget {
+  const _NightReader({required this.tale});
   final _NightTale tale;
   @override
-  State<NightReader> createState() => _NightReaderState();
+  State<_NightReader> createState() => _NightReaderState();
 }
 
-class _NightReaderState extends State<NightReader> {
+class _NightReaderState extends State<_NightReader> {
   final List<GlobalKey> _keys = [];
   final ScrollController _scroll = ScrollController();
   int _current = -1;
