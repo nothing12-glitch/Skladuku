@@ -1,0 +1,64 @@
+name: Bundle Lullaby
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lullaby:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Synthesize gentle lullaby loop
+        run: |
+          python3 - <<'PY'
+          import wave, math, struct, os
+          os.makedirs('assets/audio', exist_ok=True)
+          sr = 22050
+          beat = 0.55
+          # soothing music-box melody (freq Hz, beats)
+          mel = [
+              (523.25,1),(523.25,1),(783.99,1),(783.99,1),(880.00,1),(880.00,1),(783.99,2),
+              (698.46,1),(698.46,1),(659.25,1),(659.25,1),(587.33,1),(587.33,1),(523.25,2),
+              (783.99,1),(783.99,1),(698.46,1),(698.46,1),(659.25,1),(659.25,1),(587.33,2),
+              (783.99,1),(783.99,1),(698.46,1),(698.46,1),(659.25,1),(659.25,1),(587.33,2),
+              (523.25,1),(523.25,1),(783.99,1),(783.99,1),(880.00,1),(880.00,1),(783.99,2),
+              (698.46,1),(698.46,1),(659.25,1),(659.25,1),(587.33,1),(587.33,1),(523.25,2),
+          ]
+          samples = []
+          for f, b in mel:
+              n = int(sr * beat * b)
+              for i in range(n):
+                  t = i / sr
+                  attack = min(1.0, i / (sr * 0.015))
+                  release = min(1.0, (n - i) / (sr * 0.12))
+                  env = attack * release
+                  v = env * (
+                      math.sin(2*math.pi*f*t)
+                      + 0.35*math.sin(2*math.pi*2*f*t)
+                      + 0.12*math.sin(2*math.pi*3*f*t)
+                  )
+                  samples.append(int(max(-1, min(1, v*0.5)) * 32767 * 0.55))
+          samples += [0] * int(sr * 0.8)
+          with wave.open('assets/audio/lullaby.wav', 'wb') as w:
+              w.setnchannels(1)
+              w.setsampwidth(2)
+              w.setframerate(sr)
+              w.writeframes(struct.pack('<%dh' % len(samples), *samples))
+          print('lullaby.wav written', len(samples), 'samples')
+          PY
+
+      - name: Commit lullaby
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f assets/audio
+          git commit -m "Bundle offline lullaby loop (generated)" || echo "nothing to commit"
+          git push
