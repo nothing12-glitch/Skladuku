@@ -1,0 +1,41 @@
+name: iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS platform files
+        run: flutter create --platforms=ios --org com.nothing12glitch --project-name skladuku .
+
+      - name: Set display name
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Складуки" ios/Runner/Info.plist 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Складуки" ios/Runner/Info.plist
+
+      - run: flutter pub get
+
+      - name: Build iOS (release, no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package IPA
+        run: |
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -ryq skladuku-unsigned.ipa Payload
+          ls -lh skladuku-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skladuku-ios-ipa
+          path: build/ios/iphoneos/skladuku-unsigned.ipa
