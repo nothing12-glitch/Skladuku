@@ -264,7 +264,7 @@ class Speech {
     } catch (_) {}
     _done = Completer<void>();
     _guard?.cancel();
-    _guard = Timer(Duration(milliseconds: ms + 8000), _finish);
+    _guard = Timer(Duration(milliseconds: ms + 3000), _finish);
     try {
       await _tts.speak(text);
     } catch (_) {
