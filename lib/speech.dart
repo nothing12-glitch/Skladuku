@@ -247,9 +247,10 @@ class Speech {
     _done = null;
   }
 
-  static Future<void> say(String text, {double? rate}) async {
+  static Future<void> say(String text, {double? rate, double? pitch}) async {
     await init();
     final r = rate ?? Speech.rate.value;
+    final p = pitch ?? Speech.pitch.value;
     final ms = estimateMs(text, r);
     if (muted.value) {
       await Future<void>.delayed(Duration(milliseconds: ms));
@@ -259,7 +260,7 @@ class Speech {
     await stop();
     try {
       await _tts.setSpeechRate(r);
-      await _tts.setPitch(pitch.value);
+      await _tts.setPitch(p);
     } catch (_) {}
     _done = Completer<void>();
     _guard?.cancel();
