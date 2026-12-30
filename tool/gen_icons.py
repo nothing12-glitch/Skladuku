@@ -71,8 +71,8 @@ def web():
     out.mkdir(parents=True, exist_ok=True)
     source_square(512).save(out / 'Icon-512.png')
     source_square(192).save(out / 'Icon-192.png')
-    maskable(512, 0.72).save(out / 'Icon-maskable-512.png')
-    maskable(192, 0.72).save(out / 'Icon-maskable-192.png')
+    maskable(512, 0.62).save(out / 'Icon-maskable-512.png')
+    maskable(192, 0.62).save(out / 'Icon-maskable-192.png')
     source_square(64).save(ROOT / 'web/favicon.png')
     print('web icons written')
 
@@ -90,7 +90,7 @@ def android():
     for folder, size in ANDROID_FOREGROUND.items():
         d = res / folder
         d.mkdir(parents=True, exist_ok=True)
-        maskable(size, 0.66).save(d / 'ic_launcher_foreground.png')
+        maskable(size, 0.60).save(d / 'ic_launcher_foreground.png')
     adaptive = (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
