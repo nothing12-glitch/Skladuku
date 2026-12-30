@@ -6,8 +6,21 @@ import '../responsive.dart';
 import '../settings.dart';
 import '../theme.dart';
 
-class AchievementsScreen extends StatelessWidget {
+class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
+
+  @override
+  State<AchievementsScreen> createState() => _AchievementsScreenState();
+}
+
+class _AchievementsScreenState extends State<AchievementsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AppSettings>().setFreshAchievements(0);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -9,13 +9,15 @@ import 'dictionary_screen.dart';
 import 'holidays_screen.dart';
 import 'karaoke_screen.dart';
 import 'night_stories_screen.dart';
+import 'reader_screen.dart';
 import 'riddles_screen.dart';
 import 'sound_screen.dart';
 import 'stories_screen.dart';
 import 'tracing_screen.dart';
 import 'twisters_screen.dart';
+import 'word_packs_screen.dart';
 
-const librarySectionCount = 9;
+const librarySectionCount = 11;
 
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});
@@ -27,6 +29,8 @@ class LibraryScreen extends StatelessWidget {
       _tile(context, 'stories', '📚', 'Казки', 'Читаємо разом', AppColors.sky, const StoriesScreen()),
       _tile(context, 'night', '🌙', 'На ніч', 'Тихі казки перед сном', const Color(0xFF5C6BC0), const NightStoriesScreen()),
       _tile(context, 'dictionary', '🖼️', 'Словник', 'Перші слова за категоріями', AppColors.teal, const DictionaryScreen()),
+      _tile(context, 'packs', '🎒', 'Набори', '8 світів по 16 слів', const Color(0xFFE8843C), const WordPacksScreen()),
+      _tile(context, 'reader', '📖', 'Читалка', 'Тексти з питанням на розуміння', const Color(0xFF2F9E7E), const ReaderScreen()),
       _tile(context, 'riddles', '❓', 'Загадки', 'Сова загадує — ти відгадуєш', AppColors.grape, const RiddlesScreen()),
       _tile(context, 'twisters', '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, const TwistersScreen()),
       _tile(context, 'holidays', '🎄', 'Свята', 'Різдво, Великдень, Незалежність', const Color(0xFFFFA94D), const HolidaysScreen()),

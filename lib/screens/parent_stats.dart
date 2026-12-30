@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../achievements.dart';
 import '../alphabet_data.dart';
 import '../data.dart';
 import '../math_data.dart';
+import '../night_stories_data.dart';
+import '../reader_data.dart';
 import '../responsive.dart';
 import '../settings.dart';
 import '../speech.dart';
 import '../stories_data.dart';
 import '../theme.dart';
 import '../version.dart';
+import '../whatsnew.dart';
+import '../word_packs.dart';
 import 'library_screen.dart';
-import 'night_stories_screen.dart';
+import 'profile_screen.dart';
 
 class ParentStatsScreen extends StatelessWidget {
   const ParentStatsScreen({super.key});
@@ -74,6 +79,51 @@ class ParentStatsScreen extends StatelessWidget {
                   done: s.librarySectionsVisited,
                   total: librarySectionCount,
                   color: const Color(0xFFFFA94D)),
+              _ProgressRow(
+                  emoji: '📖',
+                  label: 'Читалка (тексти прочитано)',
+                  done: s.textsRead,
+                  total: readerTextCount,
+                  color: const Color(0xFF2F9E7E)),
+              _ProgressRow(
+                  emoji: '🎒',
+                  label: 'Набори слів (слів знає)',
+                  done: s.wordsKnown,
+                  total: packWordCount,
+                  color: const Color(0xFFE8843C)),
+              const SizedBox(height: 18),
+              _GroupTitle('Діти', scheme: scheme),
+              for (final p in s.profiles)
+                _ChildRow(
+                  emoji: p.emoji,
+                  name: p.name,
+                  stars: s.starsOf(p.id),
+                  streak: s.streakOf(p.id),
+                  texts: s.textsReadOf(p.id),
+                  active: p.id == s.activeProfileId,
+                  onTap: () => openProfileSheet(context),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => openProfileSheet(context),
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: Text(s.profileCount > 1
+                      ? 'Керувати профілями'
+                      : 'Додати ще одну дитину'),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _GroupTitle('Активність за 7 днів', scheme: scheme),
+              _WeekChart(days: s.series(7), goal: s.dailyGoal),
+              const SizedBox(height: 6),
+              Text(
+                'За тиждень: ${s.weeklyWords} слів, ${s.weeklyTexts} текстів, '
+                '${s.activeDays} активних днів'
+                '${s.wpmBest > 0 ? ' · найкращий темп ${s.wpmBest.round()} сл./хв' : ''}.',
+                style: TextStyle(
+                    fontSize: 13.5, color: scheme.onSurface.withValues(alpha: 0.75)),
+              ),
               const SizedBox(height: 18),
               _GroupTitle('Локації мапи пригод', scheme: scheme),
               for (final loc in locations)
@@ -108,6 +158,36 @@ class ParentStatsScreen extends StatelessWidget {
                 'інтернету, не просить акаунт, не показує рекламу і нікуди не '
                 'надсилає звіти про дитину. Видалити його можна кнопкою нижче.',
                 style: TextStyle(fontSize: 14, color: scheme.onSurface.withValues(alpha: 0.8)),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => _exportProgress(context, s),
+                    icon: const Icon(Icons.copy_all_rounded),
+                    label: const Text('Копіювати код'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => _importProgress(context, s),
+                    icon: const Icon(Icons.input_rounded),
+                    label: const Text('Відновити з кода'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => showWhatsNew(context),
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: const Text('Що нового'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Код — це резервна копія прогресу поточної дитини. Скопіюй його '
+                'і встав на іншому пристрої: зірки, казки, набори слів і серійка '
+                'повернуться без інтернету й акаунта.',
+                style: TextStyle(
+                    fontSize: 13, color: scheme.onSurface.withValues(alpha: 0.7)),
               ),
               const SizedBox(height: 22),
               FilledButton.tonalIcon(
@@ -175,14 +255,69 @@ class ParentStatsScreen extends StatelessWidget {
   static MapEntry<String, String> _statItem(String emoji, String label, int value) =>
       MapEntry('$emoji $value', label);
 
+  static Future<void> _exportProgress(BuildContext context, AppSettings s) async {
+    final code = s.exportCode();
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!context.mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Код скопійовано 📋'),
+        content: SizedBox(
+          height: 170,
+          child: SelectableText(
+            code,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+          ),
+        ),
+        actions: [
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Готово')),
+        ],
+      ),
+    );
+  }
+
+  static Future<void> _importProgress(BuildContext context, AppSettings s) async {
+    final controller = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Вставити код'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: 5,
+          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          decoration: const InputDecoration(hintText: 'Код із іншого пристрою'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Скасувати')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, controller.text),
+              child: const Text('Відновити')),
+        ],
+      ),
+    );
+    if (code == null || !context.mounted) return;
+    final restored = await s.importCode(code);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(restored > 0
+          ? 'Повернуто $restored записів прогресу 🦉'
+          : 'Код не схожий на складуківський. Спробуй ще раз.'),
+    ));
+  }
+
   static Future<void> _confirmReset(BuildContext context, AppSettings s) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Скинути прогрес?'),
+        title: Text('Скинути прогрес ${s.activeProfile.name}?'),
         content: const Text(
-            'Зірки, прочитані слова, вивчені літери, казки та серія днів обнуляться. '
-            'Налаштування теми й голосу залишаться.'),
+            'Зірки, прочитані слова, вивчені літери, казки, набори та серія днів '
+            'обнуляться лишень у цієї дитини. Налаштування теми, голосу й список '
+            'дітей залишаться.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Скасувати')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Скинути')),
@@ -409,4 +544,190 @@ class _SuggestionLine extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ChildRow extends StatelessWidget {
+  const _ChildRow({
+    required this.emoji,
+    required this.name,
+    required this.stars,
+    required this.streak,
+    required this.texts,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String emoji, name;
+  final int stars, streak, texts;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: active
+                ? AppColors.teal.withValues(alpha: 0.14)
+                : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(16),
+            border: active
+                ? Border.all(color: AppColors.teal.withValues(alpha: 0.6))
+                : null,
+          ),
+          child: Row(
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 24)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(active ? '$name (зараз грає)' : name,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+              ),
+              Text('⭐ $stars · 🔥 $streak · 📖 $texts',
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface.withValues(alpha: 0.75))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Стовпчики активності за останні 7 днів.
+class _WeekChart extends StatelessWidget {
+  const _WeekChart({required this.days, required this.goal});
+  final List<DayActivity> days;
+  final int goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: SizedBox(
+        height: 132,
+        child: CustomPaint(
+          painter: _WeekPainter(
+            days: days,
+            goal: goal,
+            bar: AppColors.grape,
+            soft: scheme.onSurface.withValues(alpha: 0.1),
+            ink: scheme.onSurface,
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeekPainter extends CustomPainter {
+  const _WeekPainter({
+    required this.days,
+    required this.goal,
+    required this.bar,
+    required this.soft,
+    required this.ink,
+  });
+
+  final List<DayActivity> days;
+  final int goal;
+  final Color bar, soft, ink;
+
+  static const _labels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+
+  static int _weekday(String iso) => DateTime.tryParse(iso)?.weekday ?? 1;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (days.isEmpty) return;
+    final labelBand = 20.0;
+    final chart = Rect.fromLTRB(0, 0, size.width, size.height - labelBand);
+    final peak = <int>[
+      for (final d in days) d.total,
+      goal,
+    ].reduce((a, b) => a > b ? a : b);
+    final maxTotal = peak <= 0 ? 1 : peak;
+
+    final slot = chart.width / days.length;
+    final barWidth = (slot * 0.52).clamp(6.0, 34.0);
+
+    final track = Paint()..color = soft;
+    final fill = Paint()..color = bar;
+    final tp = TextPainter(textDirection: TextDirection.ltr);
+
+    // лінія мети
+    if (goal > 0) {
+      final y = chart.bottom - chart.height * (goal / maxTotal).clamp(0.0, 1.0);
+      final dash = Paint()
+        ..color = AppColors.teal.withValues(alpha: 0.75)
+        ..strokeWidth = 1.6;
+      for (var x = 0.0; x < chart.width; x += 9) {
+        canvas.drawLine(Offset(x, y), Offset(x + 5, y), dash);
+      }
+    }
+
+    for (var i = 0; i < days.length; i++) {
+      final total = days[i].total;
+      final cx = slot * i + slot / 2;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(cx - barWidth / 2, chart.top + 14, barWidth, chart.height - 14),
+          const Radius.circular(7),
+        ),
+        track,
+      );
+      final h = chart.height * (total / maxTotal).clamp(0.0, 1.0);
+      if (total > 0) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(cx - barWidth / 2, chart.bottom - h, barWidth, h),
+            const Radius.circular(7),
+          ),
+          fill,
+        );
+        tp.text = TextSpan(
+          text: '$total',
+          style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+              color: ink.withValues(alpha: 0.8)),
+        );
+        tp.layout();
+        tp.paint(canvas, Offset(cx - tp.width / 2, chart.bottom - h - tp.height - 2));
+      }
+      tp.text = TextSpan(
+        text: _labels[_weekday(days[i].day) - 1],
+        style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            color: ink.withValues(alpha: 0.6)),
+      );
+      tp.layout();
+      tp.paint(canvas,
+          Offset(cx - tp.width / 2, chart.bottom + (labelBand - tp.height) / 2));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeekPainter old) =>
+      old.goal != goal ||
+      old.bar != bar ||
+      old.soft != soft ||
+      old.ink != ink ||
+      old.days.map((d) => '${d.day}:${d.total}').join() !=
+          days.map((d) => '${d.day}:${d.total}').join();
 }

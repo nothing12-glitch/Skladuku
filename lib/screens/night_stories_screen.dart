@@ -2,95 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../achievements.dart';
+import '../night_stories_data.dart';
 import '../responsive.dart';
 import '../settings.dart';
 import '../speech.dart';
-
-class _Speaker {
-  const _Speaker(this.emoji, this.name, this.pitch);
-  final String emoji;
-  final String name;
-  final double pitch;
-}
-
-const _owl = _Speaker('🦉', 'Совеня', 1.2);
-const _moon = _Speaker('🌙', 'Місяць', 0.9);
-const _bee = _Speaker('🐝', 'Бджілка', 1.3);
-const _flower = _Speaker('🌸', 'Квітка', 1.1);
-const _bunny = _Speaker('🐰', 'Зайчик', 1.15);
-const _star = _Speaker('⭐', 'Зірочка', 1.35);
-const _mom = _Speaker('👩', 'Мама', 1.05);
-const _kid = _Speaker('🧒', 'Малюк', 1.2);
-const _wind = _Speaker('🌬️', 'Вітер', 0.9);
-const _leaf = _Speaker('🍃', 'Листочок', 1.25);
-const _narr = _Speaker('🌌', '', 1.0);
-
-class _Line {
-  const _Line(this.speaker, this.text);
-  final _Speaker speaker;
-  final String text;
-}
-
-class NightTale {
-  const NightTale(this.id, this.emoji, this.title, this.lines);
-  final String id;
-  final String emoji;
-  final String title;
-  final List<_Line> lines;
-}
-
-const nightTales = <NightTale>[
-  NightTale('n1', '🌙', 'Місяць і совеня', [
-    _Line(_narr, 'Тиха ніч опустилася на ліс. Усе спить, тільки маленьке совеня не спить.'),
-    _Line(_owl, 'Місяцю, місяцю, чому ти такий круглий і жовтий?'),
-    _Line(_moon, 'Бо я сир, який ніхто не з’їв. Жартую, совенятко. Я — твоє нічне світло.'),
-    _Line(_owl, 'А ти не втомлюєшся світити щоночі?'),
-    _Line(_moon, 'Ні. Коли ти дивишся на мене, я світлю ще тепліше.'),
-    _Line(_narr, 'Совеня позіхнуло, склало крила і заплющило очі.'),
-    _Line(_owl, 'Добраніч, місяцю. Світи мені у снах.'),
-    _Line(_moon, 'Добраніч, совенятко. Я поруч.'),
-  ]),
-  NightTale('n2', '🐝', 'Бджілка і нічна квітка', [
-    _Line(_narr, 'Бджілка літала цілий день і втомилася. Вона сіла на пелюстку квітки.'),
-    _Line(_bee, 'Квітко, я більше не можу літати. Крила гудуть, як старий джміль.'),
-    _Line(_flower, 'То відпочинь у мене. Я закрию пелюстки, як ковдру.'),
-    _Line(_bee, 'А тобі не холодно спати самій?'),
-    _Line(_flower, 'Тепер ні. Ти грієш мене, як маленьке сонце.'),
-    _Line(_narr, 'Пелюстки стулилися. Всередині було тепло і пахло медом.'),
-    _Line(_bee, 'Добраніч, квітко. Завтра я принесу тобі найсолодший пилок.'),
-    _Line(_flower, 'Добраніч, бджілко. Спи солодко, як мед.'),
-  ]),
-  NightTale('n3', '🐰', 'Зайчик і зірочка', [
-    _Line(_narr, 'Зайчик дивився у небо і раптом побачив, що одна зірочка блимає нерівно.'),
-    _Line(_bunny, 'Зірочко, чому ти блимаєш так тихо?'),
-    _Line(_star, 'Бо я найменша. Мене майже не видно серед великих зірок.'),
-    _Line(_bunny, 'А я тебе бачу! Ось тут, над ялинкою!'),
-    _Line(_star, 'Правда? Тоді я світитиму яскравіше. Дивись!'),
-    _Line(_narr, 'Зірочка спалахнула рівним теплим світлом, як маленький ліхтарик.'),
-    _Line(_bunny, 'Тепер я щовечора шукатиму тебе першу.'),
-    _Line(_star, 'А я світитиму тобі дорогу додому. Добраніч, зайчику.'),
-  ]),
-  NightTale('n4', '👩', 'Мама і малюк', [
-    _Line(_narr, 'Малюк лежав у ліжку і крутився, як дзиґа.'),
-    _Line(_kid, 'Мамо, я не хочу спати. Я хочу гратися ще трішки!'),
-    _Line(_mom, 'А твої оченята вже просять подушку. Чуєш, як вони шепочуть?'),
-    _Line(_kid, 'Не чую. Вони кажуть «ще одну казку»!'),
-    _Line(_mom, 'Добре. Одна казка. Але потім оченята закриються, як дверцята.'),
-    _Line(_narr, 'Мама розповіла казку про совеня і місяць. Малюк слухав і позіхав.'),
-    _Line(_kid, 'Мамо… казка закінчилася… а я вже… сплю…'),
-    _Line(_mom, 'Спи, моє сонечко. Я поруч, до самого ранку.'),
-  ]),
-  NightTale('n5', '🍃', 'Вітер і листочок', [
-    _Line(_narr, 'Останній листочок тримався на гілці і боявся відпустити.'),
-    _Line(_leaf, 'Вітре, я боюся падати. А що, як я нікому не потрібен?'),
-    _Line(_wind, 'Я підхоплю тебе і покладу м’яко, під саму ялинку.'),
-    _Line(_leaf, 'А там тепло?'),
-    _Line(_wind, 'Там сніг буде як ковдра, а навесні ти станеш землею для нової квітки.'),
-    _Line(_narr, 'Листочок відпустив гілку. Вітер підхопив його, як долоня.'),
-    _Line(_leaf, 'Я лечу! Вітре, це не падіння, це політ!'),
-    _Line(_wind, 'Спи, листочку. Навесні ми знову зустрінемося.'),
-  ]),
-];
 
 class NightStoriesScreen extends StatelessWidget {
   const NightStoriesScreen({super.key});
@@ -354,9 +269,9 @@ class _NightReaderState extends State<_NightReader> {
     );
   }
 
-  Widget _bubble(_Line line, int i, Color cream) {
+  Widget _bubble(Line line, int i, Color cream) {
     final active = _current == i;
-    final narrator = line.speaker == _narr;
+    final narrator = line.speaker == narr;
     return GestureDetector(
       onTap: _playing ? null : () => Speech.say(line.text, rate: 0.34, pitch: line.speaker.pitch),
       child: AnimatedContainer(

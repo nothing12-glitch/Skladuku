@@ -6,7 +6,9 @@ import '../responsive.dart';
 import '../settings.dart';
 import '../speech.dart';
 import '../version.dart';
+import '../whatsnew.dart';
 import 'parent_stats.dart';
+import 'profile_screen.dart';
 
 Future<void> openSettingsWithGate(BuildContext context) async {
   final rnd = Random();
@@ -88,6 +90,34 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             ListTile(
+              leading: Text(s.activeProfile.emoji, style: const TextStyle(fontSize: 26)),
+              title: const Text('Діти'),
+              subtitle: Text(s.profileCount > 1
+                  ? '${s.profileCount} профілів · зараз грає ${s.activeProfile.name}'
+                  : '${s.activeProfile.name} · додай ще одну дитину'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => openProfileSheet(context),
+            ),
+            ListTile(
+              title: const Text('Щоденна мета'),
+              subtitle: Text('${s.dailyGoal} слів на день — кільце на головному екрані'),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 6),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final goal in dailyGoalOptions)
+                    ChoiceChip(
+                      label: Text('$goal'),
+                      selected: s.dailyGoal == goal,
+                      onSelected: (_) => s.dailyGoal = goal,
+                    ),
+                ],
+              ),
+            ),
+            ListTile(
               leading: const Icon(Icons.insights_rounded),
               title: const Text('Статистика для батьків'),
               subtitle: Text('⭐ ${s.totalStars} · 📖 ${s.wordsRead} слів · 🔥 ${s.streakDays} дн. поспіль'),
@@ -102,6 +132,14 @@ class SettingsScreen extends StatelessWidget {
               label: const Text('Перевірити голос'),
             ),
             const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome_rounded),
+              title: Text('Що нового у v$kAppVersion'),
+              subtitle: const Text('Профілі, читалка, набори слів'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showWhatsNew(context),
+            ),
+            const SizedBox(height: 8),
             const AboutListTile(
               applicationName: 'Складуки',
               applicationVersion: kAppVersion,

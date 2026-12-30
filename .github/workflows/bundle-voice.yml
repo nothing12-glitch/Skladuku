@@ -32,46 +32,65 @@ jobs:
           for f in glob.glob(os.path.join(OUT, '*.mp3')):
               os.unlink(f)
 
-          CYR = re.compile(r'[А-Яа-яІіЇїЄєҐґ]')
+          CYR_LETTERS = re.compile(r'[а-яіїєґ]')
+          LATIN_LETTERS = re.compile(r'[a-z]')
+          CODEY = re.compile(r"[{}()<>;=+_|\\#$%\[\]&~^*@]")
+
           def norm(s):
               s = s.lower().replace('’', "'").replace('‘', "'").replace('`', "'").replace('´', "'")
               s = re.sub(r"[^а-яіїєґa-z' -]+", ' ', s)
               return re.sub(r'\s+', ' ', s).strip()
 
+          def key_of(s):
+              """Ключ маніфесту або None, якщо це фраза, а не шматок коду."""
+              k = norm(s)
+              if not k or len(k) < 2 or len(k) > 220:
+                  return None
+              if CODEY.search(k) or any(ch.isdigit() for ch in k):
+                  return None
+              cyr = len(CYR_LETTERS.findall(k))
+              lat = len(LATIN_LETTERS.findall(k))
+              if cyr < 2 or cyr < (cyr + lat) * 0.75:
+                  return None
+              return k
+
           phrases = {}
-          for p in Path('lib').rglob('*.dart'):
+
+          def add(s, pitch=1.0, override=False):
+              s = s.replace("\\'", "'").strip()
+              k = key_of(s)
+              if not k:
+                  return
+              if override or k not in phrases:
+                  phrases[k] = (s, pitch)
+
+          for p in sorted(Path('lib').rglob('*.dart')):
               txt = p.read_text(encoding='utf-8')
               for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'", txt):
-                  s = m.group(1).replace("\\'", "'")
-                  if CYR.search(s) and len(s) >= 2 and '$' not in s:
-                      k = norm(s)
-                      if k:
-                          phrases.setdefault(k, (s, 1.0))
+                  add(m.group(1))
               for m in re.finditer(r'"((?:[^"\\\n]|\\.)*)"', txt):
-                  s = m.group(1).replace('\\"', '"')
-                  if CYR.search(s) and len(s) >= 2 and '$' not in s:
-                      k = norm(s)
-                      if k:
-                          phrases.setdefault(k, (s, 1.0))
+                  add(m.group(1).replace('\\"', '"'))
+              # Word(['яб','лу','ко'], '🍎') — ціле слово теж має звучати офлайн
+              for m in re.finditer(r"Word\(\[(.*?)\]\s*,", txt):
+                  parts = re.findall(r"'((?:[^'\\]|\\.)*)'", m.group(1))
+                  if parts:
+                      add(''.join(parts), override=True)
 
-          # character timbres: night tales speakers
-          night = Path('lib/screens/night_stories_screen.dart').read_text(encoding='utf-8')
-          sp = {}
-          for m in re.finditer(r"const _(\w+) = _Speaker\('([^']*)', '([^']*)', ([\d.]+)\)", night):
-              sp[m.group(1)] = float(m.group(4))
-          for m in re.finditer(r"_Line\(_(\w+), '((?:[^'\\]|\\.)*)'\)", night):
-              s = m.group(2).replace("\\'", "'")
-              k = norm(s)
-              if k:
-                  phrases[k] = (s, sp.get(m.group(1), 1.0))
+          # тембри героїв казок «На ніч»
+          night = Path('lib/night_stories_data.dart')
+          if night.exists():
+              src = night.read_text(encoding='utf-8')
+              timbre = {m.group(1): float(m.group(3)) for m in re.finditer(
+                  r"const (\w+) = Speaker\('([^']*)', '([^']*)', ([\d.]+)\)", src)}
+              for m in re.finditer(r"Line\((\w+), '((?:[^'\\]|\\.)*)'\)", src):
+                  add(m.group(2), timbre.get(m.group(1), 1.0), override=True)
 
-          # character timbres: hero preview lines
-          sound = Path('lib/screens/sound_screen.dart').read_text(encoding='utf-8')
-          for m in re.finditer(r"_Hero\('([^']*)', '([^']*)', ([\d.]+), '((?:[^'\\]|\\.)*)'\)", sound):
-              s = m.group(4).replace("\\'", "'")
-              k = norm(s)
-              if k:
-                  phrases[k] = (s, float(m.group(3)))
+          # тембри героїв у розділі «Голоси»
+          sound = Path('lib/screens/sound_screen.dart')
+          if sound.exists():
+              src = sound.read_text(encoding='utf-8')
+              for m in re.finditer(r"_Hero\('([^']*)', '([^']*)', ([\d.]+), '((?:[^'\\]|\\.)*)'\)", src):
+                  add(m.group(4), float(m.group(3)), override=True)
 
           manifest = {}
           sem = asyncio.Semaphore(8)
@@ -92,10 +111,15 @@ jobs:
           print('generated', len(manifest), 'phrases')
           PY
 
+      - name: Show what changed
+        run: |
+          echo "mp3 files: $(ls assets/voice/*.mp3 | wc -l)"
+          du -sh assets/voice
+
       - name: Commit bundled voice
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f assets/voice
-          git commit -m "Bundle full Ukrainian voice (all content + character timbres)" || echo "nothing to commit"
-          git push
+          git commit -m "Bundle full Ukrainian voice (читалка, набори, казки)" || echo "nothing to commit"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

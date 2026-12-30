@@ -16,5 +16,35 @@
     { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Читалка",
+      "short_name": "Читалка",
+      "description": "Читати текст і відповідати на питання",
+      "url": "./?open=reader",
+      "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Набори слів",
+      "short_name": "Набори",
+      "description": "Слова про тварин, їжу, дім і одяг",
+      "url": "./?open=packs",
+      "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Азбука",
+      "short_name": "Азбука",
+      "description": "Літери та звуки",
+      "url": "./?open=alphabet",
+      "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Казки",
+      "short_name": "Казки",
+      "description": "Короткі історії для читання разом",
+      "url": "./?open=stories",
+      "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

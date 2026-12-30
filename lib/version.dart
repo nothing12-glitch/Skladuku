@@ -1,3 +1,3 @@
 /// User-visible version. Kept in sync with pubspec.yaml and CHANGELOG.md
 /// by the Verify workflow.
-const kAppVersion = '1.7.0';
+const kAppVersion = '1.8.0';

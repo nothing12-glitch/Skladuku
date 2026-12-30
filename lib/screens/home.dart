@@ -5,18 +5,53 @@ import '../responsive.dart';
 import '../settings.dart';
 import '../speech.dart';
 import '../theme.dart';
+import '../whatsnew.dart';
 import '../widgets.dart';
 import 'alphabet_screen.dart';
 import 'achievements_screen.dart';
 import 'library_screen.dart';
 import 'math_screen.dart';
+import 'profile_screen.dart';
+import 'reader_screen.dart';
 import 'reading_hub.dart';
 import 'settings.dart';
 import 'stories_screen.dart';
 import 'voice_screen.dart';
+import 'word_packs_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _openShortcut();
+      maybeShowWhatsNew(context);
+    });
+  }
+
+  /// PWA-ярлики з меню встановленого застосунку (?open=reader тощо).
+  void _openShortcut() {
+    final target = Uri.base.queryParameters['open'];
+    if (target == null || target.isEmpty) return;
+    final screen = switch (target) {
+      'reader' => const ReaderScreen(),
+      'packs' => const WordPacksScreen(),
+      'alphabet' => const AlphabetScreen(),
+      'stories' => const StoriesScreen(),
+      'library' => const LibraryScreen(),
+      _ => null,
+    };
+    if (screen == null) return;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +61,13 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Складуки 🦉'),
+        leadingWidth: 64,
+        leading: Center(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: ProfileAvatar(radius: 16),
+          ),
+        ),
         actions: [
           ValueListenableBuilder<bool>(
             valueListenable: Speech.muted,
@@ -43,7 +85,12 @@ class HomeScreen extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Досягнення',
-            icon: const Icon(Icons.emoji_events_outlined),
+            icon: Badge(
+              isLabelVisible: settings.freshAchievementCount > 0,
+              label: Text('${settings.freshAchievementCount}'),
+              backgroundColor: AppColors.coral,
+              child: const Icon(Icons.emoji_events_outlined),
+            ),
             onPressed: () => Navigator.push(
                 context, MaterialPageRoute(builder: (_) => const AchievementsScreen())),
           ),
@@ -106,12 +153,17 @@ class HomeScreen extends StatelessWidget {
                             ),
                           ),
                         const SizedBox(height: 10),
-                        Text('Привіт! Обери гру 👇',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w900)),
+                        Text(
+                          settings.profileCount > 1
+                              ? '${settings.activeProfile.emoji} ${settings.activeProfile.name}, обери гру 👇'
+                              : 'Привіт! Обери гру 👇',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 14),
+                        _DailyStrip(settings: settings),
                         const SizedBox(height: 20),
                         if (c.maxWidth >= 680)
                           GridView.count(
@@ -184,6 +236,24 @@ class HomeScreen extends StatelessWidget {
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoriesScreen())),
       ),
       _SectionCard(
+        emoji: '📖',
+        title: 'Читалка',
+        subtitle: 'Тексти з питанням і темпом',
+        color: const Color(0xFF2F9E7E),
+        stars: s.textsRead,
+        dense: dense,
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReaderScreen())),
+      ),
+      _SectionCard(
+        emoji: '🎒',
+        title: 'Набори',
+        subtitle: 'Слова про дім, тварин, одяг',
+        color: const Color(0xFFE8843C),
+        stars: s.wordsKnown,
+        dense: dense,
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WordPacksScreen())),
+      ),
+      _SectionCard(
         emoji: '🗃️',
         title: 'Бібліотека',
         subtitle: 'Словник, загадки, прописи, свята',
@@ -193,6 +263,102 @@ class HomeScreen extends StatelessWidget {
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LibraryScreen())),
       ),
     ];
+  }
+}
+
+class _DailyStrip extends StatelessWidget {
+  const _DailyStrip({required this.settings});
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final goal = settings.dailyGoal;
+    final done = settings.wordsToday;
+    final ratio = goal <= 0 ? 0.0 : (done / goal).clamp(0.0, 1.0);
+    final reached = settings.goalReached;
+    final days = settings.series(7);
+    final active = days.where((d) => d.total > 0).length;
+    final ink = AppColors.inkOf(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: (reached ? AppColors.teal : AppColors.coral).withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: ratio,
+                    strokeWidth: 6,
+                    strokeCap: StrokeCap.round,
+                    color: reached ? AppColors.teal : AppColors.coral,
+                    backgroundColor: ink.withValues(alpha: 0.1),
+                  ),
+                ),
+                Text('$done',
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: reached ? AppColors.teal : AppColors.coral)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  reached
+                      ? 'Мета дня виконана! 🎉'
+                      : 'Щоденна мета: $goal слів · лишилось ${goal - done}',
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: reached ? AppColors.teal : ink),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    for (var i = 0; i < days.length; i++) ...[
+                      Container(
+                        width: 15,
+                        height: 15,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: days[i].total > 0
+                              ? AppColors.grape.withValues(alpha: 0.85)
+                              : ink.withValues(alpha: 0.1),
+                          border: Border.all(
+                            color: i == days.length - 1 ? ink : Colors.transparent,
+                            width: 1.6,
+                          ),
+                        ),
+                      ),
+                      if (i < days.length - 1) const SizedBox(width: 7),
+                    ],
+                    const SizedBox(width: 10),
+                    Text('$active/7 дн.',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: ink.withValues(alpha: 0.7))),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
