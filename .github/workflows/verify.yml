@@ -52,7 +52,9 @@ jobs:
           cp -rn _tmp/web/. web/
           rm -rf _tmp
           flutter build web --release --base-href /Skladuku/
-      - name: Flutter unit-testable data sanity
+      - name: Custom web assets sanity
         run: |
           grep -q "Складуки" web/manifest.json
           grep -q "Складуки" web/index.html
+          # flutter build web --base-href refuses to run without this placeholder
+          grep -q 'base href="$FLUTTER_BASE_HREF"' web/index.html
