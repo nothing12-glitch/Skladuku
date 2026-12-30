@@ -1,0 +1,58 @@
+name: Verify
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Version is declared in one place
+        run: |
+          PV=$(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
+          DV=$(grep -oE "kAppVersion = '[^']+'" lib/version.dart | sed "s/.*'\(.*\)'/\1/")
+          BV=$(grep -E '^## v' CHANGELOG.md | head -1 | sed 's/^## v//')
+          echo "pubspec=$PV lib/version.dart=$DV CHANGELOG=$BV"
+          [ "$PV" = "$DV" ] || { echo "pubspec.yaml and lib/version.dart disagree"; exit 1; }
+          [ "$PV" = "$BV" ] || { echo "pubspec.yaml and the top CHANGELOG entry disagree"; exit 1; }
+
+      - name: Icon tooling imports
+        run: |
+          pip install pillow
+          python3 -m py_compile tool/gen_icons.py
+          python3 tool/gen_icons.py web
+          cmp -s web/favicon.png web/icons/Icon-192.png && { echo "sizes collided"; exit 1; } || true
+          test -s web/icons/Icon-maskable-512.png
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - name: Tests (when present)
+        run: |
+          if [ -d test ]; then flutter test; else echo "no test/ directory"; fi
+      - name: Web build smoke test
+        run: |
+          flutter create --platforms=web --project-name skladuku _tmp
+          cp -rn _tmp/web/. web/
+          rm -rf _tmp
+          flutter build web --release --base-href /Skladuku/
+      - name: Flutter unit-testable data sanity
+        run: |
+          grep -q "Складуки" web/manifest.json
+          grep -q "Складуки" web/index.html

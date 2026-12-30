@@ -31,16 +31,16 @@ class _Line {
   final String text;
 }
 
-class _NightTale {
-  const _NightTale(this.id, this.emoji, this.title, this.lines);
+class NightTale {
+  const NightTale(this.id, this.emoji, this.title, this.lines);
   final String id;
   final String emoji;
   final String title;
   final List<_Line> lines;
 }
 
-const _tales = <_NightTale>[
-  _NightTale('n1', '🌙', 'Місяць і совеня', [
+const nightTales = <NightTale>[
+  NightTale('n1', '🌙', 'Місяць і совеня', [
     _Line(_narr, 'Тиха ніч опустилася на ліс. Усе спить, тільки маленьке совеня не спить.'),
     _Line(_owl, 'Місяцю, місяцю, чому ти такий круглий і жовтий?'),
     _Line(_moon, 'Бо я сир, який ніхто не з’їв. Жартую, совенятко. Я — твоє нічне світло.'),
@@ -50,7 +50,7 @@ const _tales = <_NightTale>[
     _Line(_owl, 'Добраніч, місяцю. Світи мені у снах.'),
     _Line(_moon, 'Добраніч, совенятко. Я поруч.'),
   ]),
-  _NightTale('n2', '🐝', 'Бджілка і нічна квітка', [
+  NightTale('n2', '🐝', 'Бджілка і нічна квітка', [
     _Line(_narr, 'Бджілка літала цілий день і втомилася. Вона сіла на пелюстку квітки.'),
     _Line(_bee, 'Квітко, я більше не можу літати. Крила гудуть, як старий джміль.'),
     _Line(_flower, 'То відпочинь у мене. Я закрию пелюстки, як ковдру.'),
@@ -60,7 +60,7 @@ const _tales = <_NightTale>[
     _Line(_bee, 'Добраніч, квітко. Завтра я принесу тобі найсолодший пилок.'),
     _Line(_flower, 'Добраніч, бджілко. Спи солодко, як мед.'),
   ]),
-  _NightTale('n3', '🐰', 'Зайчик і зірочка', [
+  NightTale('n3', '🐰', 'Зайчик і зірочка', [
     _Line(_narr, 'Зайчик дивився у небо і раптом побачив, що одна зірочка блимає нерівно.'),
     _Line(_bunny, 'Зірочко, чому ти блимаєш так тихо?'),
     _Line(_star, 'Бо я найменша. Мене майже не видно серед великих зірок.'),
@@ -70,7 +70,7 @@ const _tales = <_NightTale>[
     _Line(_bunny, 'Тепер я щовечора шукатиму тебе першу.'),
     _Line(_star, 'А я світитиму тобі дорогу додому. Добраніч, зайчику.'),
   ]),
-  _NightTale('n4', '👩', 'Мама і малюк', [
+  NightTale('n4', '👩', 'Мама і малюк', [
     _Line(_narr, 'Малюк лежав у ліжку і крутився, як дзиґа.'),
     _Line(_kid, 'Мамо, я не хочу спати. Я хочу гратися ще трішки!'),
     _Line(_mom, 'А твої оченята вже просять подушку. Чуєш, як вони шепочуть?'),
@@ -80,7 +80,7 @@ const _tales = <_NightTale>[
     _Line(_kid, 'Мамо… казка закінчилася… а я вже… сплю…'),
     _Line(_mom, 'Спи, моє сонечко. Я поруч, до самого ранку.'),
   ]),
-  _NightTale('n5', '🍃', 'Вітер і листочок', [
+  NightTale('n5', '🍃', 'Вітер і листочок', [
     _Line(_narr, 'Останній листочок тримався на гілці і боявся відпустити.'),
     _Line(_leaf, 'Вітре, я боюся падати. А що, як я нікому не потрібен?'),
     _Line(_wind, 'Я підхоплю тебе і покладу м’яко, під саму ялинку.'),
@@ -145,7 +145,7 @@ class NightStoriesScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              for (final t in _tales)
+              for (final t in nightTales)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: GestureDetector(
@@ -191,7 +191,7 @@ class NightStoriesScreen extends StatelessWidget {
 
 class _NightReader extends StatefulWidget {
   const _NightReader({required this.tale});
-  final _NightTale tale;
+  final NightTale tale;
   @override
   State<_NightReader> createState() => _NightReaderState();
 }

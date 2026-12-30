@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../responsive.dart';
 import '../settings.dart';
 import '../speech.dart';
+import '../version.dart';
+import 'parent_stats.dart';
 
 Future<void> openSettingsWithGate(BuildContext context) async {
   final rnd = Random();
@@ -86,9 +88,12 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: const Text('⭐'),
-              title: Text('Прочитано слів: ${s.wordsRead}'),
-              trailing: TextButton(onPressed: s.resetProgress, child: const Text('Скинути')),
+              leading: const Icon(Icons.insights_rounded),
+              title: const Text('Статистика для батьків'),
+              subtitle: Text('⭐ ${s.totalStars} · 📖 ${s.wordsRead} слів · 🔥 ${s.streakDays} дн. поспіль'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const ParentStatsScreen())),
             ),
             const SizedBox(height: 8),
             FilledButton.tonalIcon(
@@ -98,8 +103,8 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const AboutListTile(
-              applicationName: 'Складики',
-              applicationVersion: '1.0.0',
+              applicationName: 'Складуки',
+              applicationVersion: kAppVersion,
               applicationLegalese: 'MIT License · Без реклами та збору даних',
               child: Text('Про застосунок'),
             ),

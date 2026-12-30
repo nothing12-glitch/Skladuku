@@ -11,6 +11,7 @@ import 'achievements_screen.dart';
 import 'library_screen.dart';
 import 'math_screen.dart';
 import 'reading_hub.dart';
+import 'settings.dart';
 import 'stories_screen.dart';
 import 'voice_screen.dart';
 
@@ -45,6 +46,11 @@ class HomeScreen extends StatelessWidget {
             icon: const Icon(Icons.emoji_events_outlined),
             onPressed: () => Navigator.push(
                 context, MaterialPageRoute(builder: (_) => const AchievementsScreen())),
+          ),
+          IconButton(
+            tooltip: 'Для дорослих',
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () => openSettingsWithGate(context),
           ),
         ],
       ),
@@ -182,7 +188,7 @@ class HomeScreen extends StatelessWidget {
         title: 'Бібліотека',
         subtitle: 'Словник, загадки, прописи, свята',
         color: const Color(0xFFFFA94D),
-        stars: s.storiesRead,
+        stars: s.librarySectionsVisited,
         dense: dense,
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LibraryScreen())),
       ),

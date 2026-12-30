@@ -1,7 +1,12 @@
-name: Bundle PWA Icons
+name: Bundle App & PWA Icons
 
 on:
   workflow_dispatch:
+    inputs:
+      targets:
+        description: 'web, android or all'
+        required: true
+        default: all
 
 permissions:
   contents: write
@@ -16,32 +21,17 @@ jobs:
           python-version: '3.12'
       - name: Install Pillow
         run: pip install pillow
-      - name: Generate PWA icons
+      - name: Generate icons from the store image
         run: |
-          python3 - <<'PY'
-          from PIL import Image
-          import os
-          src = 'fastlane/metadata/android/uk/images/icon.png'
-          out = 'web/icons'
-          os.makedirs(out, exist_ok=True)
-          icon = Image.open(src).convert('RGBA')
-          icon.resize((512, 512), Image.LANCZOS).save(f'{out}/Icon-512.png')
-          icon.resize((192, 192), Image.LANCZOS).save(f'{out}/Icon-192.png')
-          def maskable(size):
-              bg = Image.new('RGBA', (size, size), (26, 22, 37, 255))
-              inner = icon.resize((int(size * 0.72), int(size * 0.72)), Image.LANCZOS)
-              off = (size - inner.size[0]) // 2
-              bg.paste(inner, (off, off), inner)
-              return bg
-          maskable(512).save(f'{out}/Icon-maskable-512.png')
-          maskable(192).save(f'{out}/Icon-maskable-192.png')
-          icon.resize((64, 64), Image.LANCZOS).save('web/favicon.png')
-          print('icons generated')
-          PY
+          test -f fastlane/metadata/android/uk/images/icon.jpg
+          python3 tool/gen_icons.py "${{ github.event.inputs.targets }}"
+          ls -l web/icons android/app/src/main/res/mipmap-xxxhdpi 2>/dev/null || true
       - name: Commit icons
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # web/ is gitignored, so the generated PWA assets need -f
           git add -f web/icons web/favicon.png
-          git commit -m "Bundle PWA icons from app icon" || echo "nothing to commit"
-          git push
+          git add -f android/app/src/main/res
+          git commit -m "Bundle owl app icons (PWA, Android launcher, adaptive)" || echo "nothing to commit"
+          git push origin HEAD:"$GITHUB_REF_NAME"

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'alphabet_data.dart';
 import 'data.dart';
+import 'math_data.dart';
 
 class AppSettings extends ChangeNotifier {
   AppSettings._(this._p);
@@ -152,6 +154,55 @@ class AppSettings extends ChangeNotifier {
   void markStoryRead(String id) {
     final s = _readStories..add(id);
     _p.setStringList('readStories', s.toList());
+    notifyListeners();
+  }
+
+  // === Бібліотека (відвідані розділи) ===
+  Set<String> get _libraryVisits =>
+      (_p.getStringList('librarySections') ?? const []).toSet();
+  int get librarySectionsVisited => _libraryVisits.length;
+  bool isLibrarySectionVisited(String id) => _libraryVisits.contains(id);
+  void markLibrarySection(String id) {
+    if (_libraryVisits.contains(id)) return;
+    final s = _libraryVisits..add(id);
+    _p.setStringList('librarySections', s.toList());
+    notifyListeners();
+  }
+
+  // === Для батьків ===
+  int get totalLevels => locations.fold(0, (n, l) => n + l.levels.length);
+
+  int locationStars(Location location) =>
+      location.levels.fold(0, (n, lv) => n + getLevelStars(lv.id));
+
+  int get locationStarsMax => locations.fold(0, (n, l) => n + l.levels.length * 3);
+
+  /// Літери Азбуки, які дитина ще не відкрила.
+  List<String> get lettersToPractice =>
+      ukrainianAlphabet.map((l) => l.char).where((c) => !isLetterLearned(c)).toList();
+
+  /// Цифри Лічби, які дитина ще не відкрила.
+  List<String> get numbersToPractice =>
+      mathNumbers.map((n) => '${n.digit}').where((d) => !isNumberLearned(int.parse(d))).toList();
+
+  /// Локації мапи пригод, де ще є непочаті рівні.
+  List<Location> get locationsToPractice =>
+      locations.where((l) => l.levels.any((lv) => getLevelStars(lv.id) == 0)).toList();
+
+  /// Скидає весь дитячий прогрес, зберігаючи налаштування теми й голосу.
+  Future<void> resetAll() async {
+    const keep = {
+      'upperCase',
+      'speechRate',
+      'themeMode',
+      'ttsMuted',
+      'ttsRate',
+      'ttsPitch',
+      'ttsVoiceName',
+    };
+    for (final key in _p.getKeys().toList()) {
+      if (!keep.contains(key)) await _p.remove(key);
+    }
     notifyListeners();
   }
 

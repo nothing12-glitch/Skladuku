@@ -1,0 +1,164 @@
+name: Release Apps
+
+# Publishes the Android APK, the Play Store AAB and the sideloadable unsigned IPA
+# as assets of the GitHub Release for a version tag. The website itself is deployed
+# by web.yml on every push to main, so this workflow is what keeps the apps in sync.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to (re)publish, e.g. v1.7.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag }}
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve version
+        id: ver
+        run: |
+          PV=$(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
+          TAG="${{ github.event.inputs.tag }}"
+          [ -n "$TAG" ] || TAG="$GITHUB_REF_NAME"
+          echo "pubspec=$PV tag=$TAG"
+          [ "$TAG" = "v$PV" ] || { echo "tag $TAG does not match pubspec version $PV"; exit 1; }
+          echo "value=$PV" >> "$GITHUB_OUTPUT"
+
+      - name: Restore keystore and key.properties
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/skladuku-release.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=skladuku-release.jks\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" > android/key.properties
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+
+      - name: Verify signature
+        run: |
+          BT=$(ls -d ${ANDROID_HOME}/build-tools/* | tail -1)
+          "$BT/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | head -6
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS platform files
+        run: flutter create --platforms=ios --org com.nothing12glitch --project-name skladuku .
+
+      - name: Set display name
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Складуки" ios/Runner/Info.plist 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Складуки" ios/Runner/Info.plist
+
+      - name: Paint the owl onto the iOS icon set
+        run: |
+          pip install pillow
+          python3 tool/gen_icons.py ios
+
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+
+      - name: Package IPA
+        run: |
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -ryq skladuku-unsigned.ipa Payload
+          ls -lh skladuku-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-release
+          path: build/ios/iphoneos/skladuku-unsigned.ipa
+
+  publish:
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-release'
+          merge-multiple: true
+          path: dist
+
+      - name: Name the assets after the release
+        id: files
+        run: |
+          PV=$(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
+          mv dist/app-release.apk "dist/skladuku-v${PV}.apk"
+          mv dist/app-release.aab "dist/skladuku-v${PV}.aab"
+          mv dist/skladuku-unsigned.ipa "dist/skladuku-v${PV}-unsigned.ipa"
+          echo "value=$PV" >> "$GITHUB_OUTPUT"
+
+      - name: Notes from the changelog
+        run: |
+          PV="${{ steps.files.outputs.value }}"
+          awk -v v="## v$PV" 'index($0, v) == 1 {f = 1; print; next}
+                                  f && /^## / {exit}
+                                  f {print}' CHANGELOG.md > /tmp/notes.md
+          test -s /tmp/notes.md || { echo "no CHANGELOG entry for v$PV"; exit 1; }
+          head -20 /tmp/notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PV="${{ steps.files.outputs.value }}"
+          TAG="v$PV"
+          SUB=$(awk -v p="## v$PV — " 'index($0, p) == 1 {print substr($0, length(p) + 1)}' CHANGELOG.md | head -1)
+          [ -n "$SUB" ] || SUB="$TAG"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "🦉 Складуки $TAG — $SUB" --notes-file /tmp/notes.md
+          gh release edit "$TAG" --title "🦉 Складуки $TAG — $SUB" --notes-file /tmp/notes.md
+          gh release upload "$TAG" dist/* --clobber
+          gh release view "$TAG"

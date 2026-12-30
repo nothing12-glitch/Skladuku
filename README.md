@@ -1,45 +1,78 @@
 # Складики 🦉 — вчимося читати по складах
 
-Open-source тренажер читання для дошкільнят (українська мова).
-Оригінальна реалізація ідеї «читання по складах»: власний код, дизайн і контент.
+> Правильна назва — **Складуки**. Open-source тренажер читання для дошкільнят
+> (українська мова): власний код, дизайн і контент.
 
 ## Можливості
 - 🧩 Таблиця складів: 21 приголосна × 6 голосних = 126 складів, озвучка кожного
+- 🔤 М'які склади (дя, тю, ся…) та склади з апострофом (м'я, п'є…) — окремі вкладки
 - ▶️ Тап на приголосну — автоматичне прослуховування всього рядка
-- 📖 43 слова з емодзі, 3 рівні складності, нагороди ⭐
-- 🔊 Озвучка через системний TTS (uk-UA), регульована швидкість
-- 🔠 Великі/малі літери, світла/темна тема
-- 🔒 Налаштування за «батьківським замком»
-- ✈️ Офлайн, без реклами, без збору даних
+- 📖 59 слів з емодзі, 3 рівні складності, нагороди ⭐
+- 🗺️ Мапа пригод: 6 локацій × 4 рівні (таблиця, слова, «Збери слово», Меморі)
+- 📚 Бібліотека з дев'яти світів: казки, нічні казки з голосами персонажів,
+  словник, загадки, скоромовки, свята, прописи з перевіркою якості, караоке, голоси
+- 🔢 Азбука (33 літери) і Лічба (11 цифр) з віршиками
+- 🔊 Вбудований український нейроголос (626 записаних фраз) — однаково звучить на
+  web, Android, iOS, Windows і Linux, плюс системний TTS як резерв
+- 🔥 Щоденна серія з бонусом до зірок, 36 відзнак
+- 👨‍👩‍👧 Статистика для батьків: прогрес по розділах і локаціях, що варто повторити,
+  повне скидання
+- 🔒 Налаштування та батьківська панель за «батьківським замком»
+- ✈️ Офлайн, без реклами, без збору даних, без акаунтів
 
 ## Швидкий старт (Flutter ≥ 3.27)
 ```bash
-git clone https://github.com/USERNAME/syllables_ua.git
-cd syllables_ua
-flutter create --platforms=android,ios,web .
+git clone https://github.com/nothing12-glitch/Skladuku.git
+cd Skladuku
 flutter pub get
-flutter run
+flutter run            # android/ і web/ у репозиторії; ios/ згенеруйте за потреби
 ```
-
-### Android: доступ до TTS
-У `android/app/src/main/AndroidManifest.xml` перед `</manifest>` додайте:
-```xml
-<queries>
-  <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
-</queries>
+Якщо потрібні файли платформ:
+```bash
+flutter create --platforms=android --org com.nothing12glitch --project-name skladuku .
+flutter create --platforms=ios --org com.nothing12glitch --project-name skladuku .
 ```
-На пристрої має бути встановлений український голос (Google Speech Services).
+Для Android-TTS резерву в `android/app/src/main/AndroidManifest.xml` вже додано
+`<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>`.
+Український голос у системі (Google Speech Services) покращує якість резервної озвучки;
+вбудований нейроголос працює без нього.
 
-## Збірка
-- APK локально: `flutter build apk --release`
-- GitHub Actions автоматично збирає APK (вкладка Actions → артефакт)
-- Демо: GitHub Pages (Settings → Pages → Source: GitHub Actions)
+## Іконки
+Єдине джерело — `fastlane/metadata/android/uk/images/icon.jpg`. З нього
+`tool/gen_icons.py` робить PWA-іконки, favicon, Android launcher/adaptive іконки та
+iOS AppIcon:
+```bash
+pip install pillow
+python3 tool/gen_icons.py all      # web + android (+ ios, якщо згенеровано)
+```
+У CI це роблять workflow **Bundle App & PWA Icons** (у репозиторій) і збірки iOS.
+
+## Збірка і реліз
+| Що | Як |
+| --- | --- |
+| Сайт (GitHub Pages) | пуш у `main` → workflow **GitHub Pages** |
+| APK/AAB у PR-гілці | пуш у `main` → **Android APK** (артефакти) |
+| IPA для sideload | вручну → **iOS IPA** |
+| Реліз з файлами | тег `vX.Y.Z` → **Release Apps** (APK + AAB + unsigned IPA + нотатки) |
+
+Версію змінюють у трьох місцях за раз — `pubspec.yaml`, `lib/version.dart`,
+`CHANGELOG.md`; workflow **Verify** падає, якщо вони різняться.
+
+```bash
+# приклад: реліз 1.7.0
+git tag v1.7.0 && git push origin v1.7.0   # створить Release і прикріпить додатки
+```
+Новий текст у `lib/` потребує оновленого вбудованого голосу: запустіть
+**Bundle Ukrainian Voice** — він перегенерує `assets/voice` і зробить коміт.
 
 ## Roadmap
-- [ ] М'які склади та апостроф (м'я, б'ю, п'є)
-- [ ] Гра «Збери слово зі складів»
-- [ ] Власні записані аудіо замість TTS
-- [ ] Наліпки/досягнення, статистика для батьків
+- [x] М'які склади та апостроф (м'я, б'ю, п'є)
+- [x] Гра «Збери слово зі складів»
+- [x] Власні записані аудіо замість TTS
+- [x] Досягнення та статистика для батьків
+- [ ] Режим «читання вголос диктором» із записом голосу дитини
+- [ ] Памятні набори: власні слова від батьків
+- [ ] Порти: F-Droid, App Store (потрібна підписана збірка iOS)
 
 ## Ліцензія
 MIT

@@ -17,11 +17,31 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - run: |
-          flutter create --platforms=web --project-name syllables_ua _tmp
-          cp -r _tmp/web . && rm -rf _tmp
+      - name: Add web scaffolding without touching custom assets
+        run: |
+          flutter create --platforms=web --project-name skladuku _tmp
+          # -n: only copy files we do not keep in git
+          cp -rn _tmp/web/. web/
+          rm -rf _tmp
+          # Files tracked in web/ are the source of truth: index.html, manifest.json,
+          # privacy.html and the owl icons must never be replaced by the template.
+          git checkout -- web/
       - run: flutter pub get
       - run: flutter build web --release --base-href /Skladuku/
+      - name: Assert the deployed site keeps its branding
+        run: |
+          set -e
+          grep -q 'Складуки' build/web/index.html
+          grep -q '"short_name": "Складуки"' build/web/manifest.json
+          grep -q 'theme-color" content="#FF7A59"' build/web/index.html
+          test -f build/web/privacy.html
+          if grep -q 'A new Flutter project' build/web/index.html; then
+            echo "template index.html leaked into the build"; exit 1
+          fi
+          if [ -f web/favicon.png ]; then
+            cmp -s web/favicon.png build/web/favicon.png || {
+              echo "build/web/favicon.png is the Flutter default, not the owl icon"; exit 1; }
+          fi
       - uses: actions/upload-pages-artifact@v3
         with: { path: build/web }
 

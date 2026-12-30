@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../responsive.dart';
+import '../settings.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'dictionary_screen.dart';
@@ -13,6 +15,8 @@ import 'stories_screen.dart';
 import 'tracing_screen.dart';
 import 'twisters_screen.dart';
 
+const librarySectionCount = 9;
+
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});
 
@@ -20,15 +24,15 @@ class LibraryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cols = gridColumns(context, compact: 1, medium: 2, expanded: 3);
     final tiles = <Widget>[
-      _tile(context, '📚', 'Казки', 'Читаємо разом', AppColors.sky, const StoriesScreen()),
-      _tile(context, '🌙', 'На ніч', 'Тихі казки перед сном', const Color(0xFF5C6BC0), const NightStoriesScreen()),
-      _tile(context, '🖼️', 'Словник', 'Перші слова за категоріями', AppColors.teal, const DictionaryScreen()),
-      _tile(context, '❓', 'Загадки', 'Сова загадує — ти відгадуєш', AppColors.grape, const RiddlesScreen()),
-      _tile(context, '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, const TwistersScreen()),
-      _tile(context, '🎄', 'Свята', 'Різдво, Великдень, Незалежність', const Color(0xFFFFA94D), const HolidaysScreen()),
-      _tile(context, '✍️', 'Прописи', 'Обводь літери й цифри пальцем', const Color(0xFF4DABF7), const TracingScreen()),
-      _tile(context, '🎤', 'Караоке', 'Читай по складах разом із голосом', const Color(0xFF20C997), const KaraokeScreen()),
-      _tile(context, '🎭', 'Голоси', 'Герої та колискова-фон', const Color(0xFF9775FA), const SoundScreen()),
+      _tile(context, 'stories', '📚', 'Казки', 'Читаємо разом', AppColors.sky, const StoriesScreen()),
+      _tile(context, 'night', '🌙', 'На ніч', 'Тихі казки перед сном', const Color(0xFF5C6BC0), const NightStoriesScreen()),
+      _tile(context, 'dictionary', '🖼️', 'Словник', 'Перші слова за категоріями', AppColors.teal, const DictionaryScreen()),
+      _tile(context, 'riddles', '❓', 'Загадки', 'Сова загадує — ти відгадуєш', AppColors.grape, const RiddlesScreen()),
+      _tile(context, 'twisters', '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, const TwistersScreen()),
+      _tile(context, 'holidays', '🎄', 'Свята', 'Різдво, Великдень, Незалежність', const Color(0xFFFFA94D), const HolidaysScreen()),
+      _tile(context, 'tracing', '✍️', 'Прописи', 'Обводь літери й цифри пальцем', const Color(0xFF4DABF7), const TracingScreen()),
+      _tile(context, 'karaoke', '🎤', 'Караоке', 'Читай по складах разом із голосом', const Color(0xFF20C997), const KaraokeScreen()),
+      _tile(context, 'sound', '🎭', 'Голоси', 'Герої та колискова-фон', const Color(0xFF9775FA), const SoundScreen()),
     ];
 
     return Scaffold(
@@ -49,10 +53,14 @@ class LibraryScreen extends StatelessWidget {
     );
   }
 
-  Widget _tile(BuildContext context, String emoji, String title, String sub, Color color, Widget screen) {
+  Widget _tile(BuildContext context, String id, String emoji, String title, String sub,
+      Color color, Widget screen) {
     return TapTile(
       color: color,
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => screen)),
+      onTap: () {
+        context.read<AppSettings>().markLibrarySection(id);
+        Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
         child: Row(
