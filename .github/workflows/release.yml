@@ -135,9 +135,16 @@ jobs:
         id: files
         run: |
           PV=$(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
-          mv dist/app-release.apk "dist/skladuku-v${PV}.apk"
-          mv dist/app-release.aab "dist/skladuku-v${PV}.aab"
-          mv dist/skladuku-unsigned.ipa "dist/skladuku-v${PV}-unsigned.ipa"
+          # merge-multiple keeps each artifact's inner directory layout, so look the files up by name
+          APK=$(find dist -type f -name app-release.apk | head -1)
+          AAB=$(find dist -type f -name app-release.aab | head -1)
+          IPA=$(find dist -type f -name skladuku-unsigned.ipa | head -1)
+          if [ -z "$APK" ] || [ -z "$AAB" ] || [ -z "$IPA" ]; then echo "missing build output:"; find dist -type f; exit 1; fi
+          mv "$APK" "dist/skladuku-v${PV}.apk"
+          mv "$AAB" "dist/skladuku-v${PV}.aab"
+          mv "$IPA" "dist/skladuku-v${PV}-unsigned.ipa"
+          rm -rf dist/build
+          ls -lh dist
           echo "value=$PV" >> "$GITHUB_OUTPUT"
 
       - name: Notes from the changelog
