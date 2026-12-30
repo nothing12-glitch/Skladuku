@@ -80,7 +80,7 @@ jobs:
           night = Path('lib/night_stories_data.dart')
           if night.exists():
               src = night.read_text(encoding='utf-8')
-              timbre = {m.group(1): float(m.group(3)) for m in re.finditer(
+              timbre = {m.group(1): float(m.group(4)) for m in re.finditer(
                   r"const (\w+) = Speaker\('([^']*)', '([^']*)', ([\d.]+)\)", src)}
               for m in re.finditer(r"Line\((\w+), '((?:[^'\\]|\\.)*)'\)", src):
                   add(m.group(2), timbre.get(m.group(1), 1.0), override=True)
