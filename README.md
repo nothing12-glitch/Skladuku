@@ -1,7 +1,18 @@
-# Складики 🦉 — вчимося читати по складах
+# Складуки 🦉 — вчимося читати по складах
 
-> Правильна назва — **Складуки**. Open-source тренажер читання для дошкільнят
-> (українська мова): власний код, дизайн і контент.
+> Open-source тренажер читання для дошкільнят (українська мова): власний код,
+> дизайн і контент.
+
+## Готові збірки
+| Платформа | Файл |
+| --- | --- |
+| 🌐 Веб / PWA | <https://nothing12-glitch.github.io/Skladuku/> — «Встановити» з браузера |
+| 🤖 Android | [`skladuku-v1.7.0.apk`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.7.0/skladuku-v1.7.0.apk) |
+| 🛒 Play Store | [`skladuku-v1.7.0.aab`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.7.0/skladuku-v1.7.0.aab) — завантажити у Google Play Console |
+| 🍎 iOS | [`skladuku-v1.7.0-unsigned.ipa`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.7.0/skladuku-v1.7.0-unsigned.ipa) — підписати й поставити через AltServer / Xcode |
+
+Усі файли та нотатки — на старінці
+[Release v1.7.0](https://github.com/nothing12-glitch/Skladuku/releases/tag/v1.7.0).
 
 ## Можливості
 - 🧩 Таблиця складів: 21 приголосна × 6 голосних = 126 складів, озвучка кожного
@@ -61,6 +72,12 @@ python3 tool/gen_icons.py all      # web + android (+ ios, якщо згенер
 ```bash
 # приклад: реліз 1.7.0
 git tag v1.7.0 && git push origin v1.7.0   # створить Release і прикріпить додатки
+```
+Якщо тег уже існує, а треба перевипустити файли (наприклад, після правки
+`release.yml`), запустіть **Release Apps** через `workflow_dispatch` з полем `tag`
+— він збере код із тега, а логіку візьме з `main`:
+```bash
+gh workflow run release.yml --ref main -f tag=v1.7.0
 ```
 Новий текст у `lib/` потребує оновленого вбудованого голосу: запустіть
 **Bundle Ukrainian Voice** — він перегенерує `assets/voice` і зробить коміт.
