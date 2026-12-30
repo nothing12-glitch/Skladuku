@@ -28,7 +28,7 @@ jobs:
         run: |
           PV=$(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
           DV=$(grep -oE "kAppVersion = '[^']+'" lib/version.dart | sed "s/.*'\(.*\)'/\1/")
-          BV=$(grep -E '^## v' CHANGELOG.md | head -1 | sed 's/^## v//')
+          BV=$(grep -E '^## v' CHANGELOG.md | head -1 | sed 's/^## v//' | cut -d' ' -f1)
           echo "pubspec=$PV lib/version.dart=$DV CHANGELOG=$BV"
           [ "$PV" = "$DV" ] || { echo "pubspec.yaml and lib/version.dart disagree"; exit 1; }
           [ "$PV" = "$BV" ] || { echo "pubspec.yaml and the top CHANGELOG entry disagree"; exit 1; }
