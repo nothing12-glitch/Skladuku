@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'alphabet_data.dart';
+import 'custom_packs.dart';
 import 'data.dart';
 import 'math_data.dart';
 import 'profiles.dart';
+import 'srs.dart';
+import 'theme.dart';
+import 'word_packs.dart';
 
 /// Ключі, які належать усій сім'ї, а не одній дитині.
 const _globalKeys = {
@@ -21,25 +25,36 @@ const _globalKeys = {
   'profiles',
   'activeProfile',
   'seenVersion',
+  'customPacks',
+  'restLimitMinutes',
+  'calmMode',
 };
 
 const _activityKey = 'activityLog';
+const _reviewKey = 'review';
 
 /// Варіанти щоденної мети читання.
 const dailyGoalOptions = [5, 10, 15, 20, 30, 50];
+
+/// Варіанти м'якого ліміту «подивись у вікно»: 0 — не нагадувати.
+const restLimitOptions = [0, 15, 20, 30, 45];
 
 String _dayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 class DayActivity {
-  const DayActivity(this.day, this.words, this.texts, this.games, this.stars);
+  const DayActivity(this.day, this.words, this.texts, this.games, this.stars,
+      [this.reviews = 0]);
   final String day;
   final int words;
   final int texts;
   final int games;
   final int stars;
 
-  int get total => words + texts * 3 + games + stars;
+  /// Скільки слів дитина повторила сьогодні у «Повторювачі».
+  final int reviews;
+
+  int get total => words + texts * 3 + games + stars + reviews;
 }
 
 class AppSettings extends ChangeNotifier {
@@ -52,7 +67,10 @@ class AppSettings extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     await _migrate(p);
     final active = p.getString('activeProfile') ?? '1';
-    return AppSettings._(p, active);
+    final settings = AppSettings._(p, active);
+    settings._sessionStartMs = DateTime.now().millisecondsSinceEpoch;
+    calmEffects.value = p.getBool('calmMode') ?? false;
+    return settings;
   }
 
   /// Створює перший профіль і переносить старий прогрес без префікса під нього.
@@ -210,6 +228,7 @@ class AppSettings extends ChangeNotifier {
       m['t'] ?? 0,
       m['g'] ?? 0,
       m['s'] ?? 0,
+      m['r'] ?? 0,
     );
   }
 
@@ -242,7 +261,20 @@ class AppSettings extends ChangeNotifier {
 
   int get weeklyWords => series(7).fold(0, (n, d) => n + d.words);
   int get weeklyTexts => series(7).fold(0, (n, d) => n + d.texts);
+  int get weeklyReviews => series(7).fold(0, (n, d) => n + d.reviews);
   int get weeklyActiveDays => series(7).where((d) => d.total > 0).length;
+
+  /// Днів за останній період, коли повторювали слова.
+  int reviewDays([int days = 30]) {
+    final log = _activity;
+    final now = DateTime.now();
+    var n = 0;
+    for (var i = 0; i < days; i++) {
+      final m = log[_dayKey(now.subtract(Duration(days: i)))];
+      if ((m?['r'] ?? 0) > 0) n++;
+    }
+    return n;
+  }
 
   void _bumpDay(Map<String, Map<String, int>> log, String date, String field, int delta) {
     if (delta == 0) return;
@@ -259,13 +291,19 @@ class AppSettings extends ChangeNotifier {
     _p.setString(_k(_activityKey), jsonEncode(log));
   }
 
-  void addActivity({int words = 0, int texts = 0, int games = 0, int stars = 0}) {
+  void addActivity(
+      {int words = 0,
+      int texts = 0,
+      int games = 0,
+      int stars = 0,
+      int reviews = 0}) {
     final log = _activity;
     final d = _dayKey(DateTime.now());
     _bumpDay(log, d, 'w', words);
     _bumpDay(log, d, 't', texts);
     _bumpDay(log, d, 'g', games);
     _bumpDay(log, d, 's', stars);
+    _bumpDay(log, d, 'r', reviews);
     _saveActivity(log);
     notifyListeners();
   }
@@ -335,6 +373,12 @@ class AppSettings extends ChangeNotifier {
   int get memorySmartWins => _p.getInt(_k('memorySmartWins')) ?? 0;
   void addMemorySmartWin() {
     _p.setInt(_k('memorySmartWins'), memorySmartWins + 1);
+    notifyListeners();
+  }
+
+  int get missingWins => _p.getInt(_k('missingWins')) ?? 0;
+  void addMissingWin() {
+    _p.setInt(_k('missingWins'), missingWins + 1);
     notifyListeners();
   }
 
@@ -462,6 +506,168 @@ class AppSettings extends ChangeNotifier {
   int packWordsDone(Iterable<String> words) =>
       words.where(isWordKnown).length;
 
+  // === Пам'ятні набори: свої слова від батьків ===
+  List<CustomPack> get customPacks =>
+      decodeCustomPacks(_p.getString(_k('customPacks')));
+  int get customPackCount => customPacks.length;
+  int get customWordTotal => allCustomWords(customPacks).length;
+  List<Word> get customWords =>
+      allCustomWords(customPacks).map((w) => w.asWord).toList(growable: false);
+
+  /// Додає набір або переписує наявний з таким самим id.
+  Future<void> saveCustomPack(CustomPack pack) async {
+    final list = [...customPacks];
+    final at = list.indexWhere((p) => p.id == pack.id);
+    if (at >= 0) {
+      list[at] = pack;
+    } else {
+      if (list.length >= maxCustomPacks) return;
+      list.add(pack);
+    }
+    await _p.setString(_k('customPacks'), encodeCustomPacks(list));
+    notifyListeners();
+  }
+
+  Future<CustomPack> addCustomPack(
+      {required String title, required String emoji, required List<String> entries}) async {
+    final words = _parseWords(entries);
+    final pack = CustomPack(
+      id: 'p${DateTime.now().millisecondsSinceEpoch}',
+      emoji: emoji.isEmpty ? '💛' : emoji,
+      title: title.trim().isEmpty ? 'Мій набір' : title.trim(),
+      words: words,
+    );
+    await saveCustomPack(pack);
+    return pack;
+  }
+
+  Future<void> renameCustomPack(String id, {String? title, String? emoji}) async {
+    final list = customPacks.map((p) {
+      if (p.id != id) return p;
+      return CustomPack(
+        id: p.id,
+        emoji: (emoji != null && emoji.isNotEmpty) ? emoji : p.emoji,
+        title: (title != null && title.trim().isNotEmpty) ? title.trim() : p.title,
+        words: p.words,
+      );
+    }).toList();
+    await _p.setString(_k('customPacks'), encodeCustomPacks(list));
+    notifyListeners();
+  }
+
+  Future<void> deleteCustomPack(String id) async {
+    final list = customPacks.where((p) => p.id != id).toList();
+    await _p.setString(_k('customPacks'), encodeCustomPacks(list));
+    notifyListeners();
+  }
+
+  List<CustomWord> _parseWords(List<String> entries) {
+    final out = <CustomWord>[];
+    final seen = <String>{};
+    for (final entry in entries) {
+      final word = parseWordEntry(entry);
+      if (!isUsableWord(word.text) || seen.contains(word.text)) continue;
+      seen.add(word.text);
+      out.add(word);
+      if (out.length >= maxPackWords) break;
+    }
+    return out;
+  }
+
+  // === 🔁 Повторювач (інтервальні повторення) ===
+  Map<String, ReviewState> get _review =>
+      decodeReview(_p.getString(_k(_reviewKey)));
+
+  /// Усе, що сова може запропонувати повторити: словник, набори, свої слова.
+  List<Word> get reviewPool {
+    final seen = <String, Word>{};
+    for (final w in [...words, ...allPackWords, ...customWords]) {
+      seen.putIfAbsent(w.text, () => w);
+    }
+    return seen.values.toList(growable: false);
+  }
+
+  /// Черга на сьогодні: спершу нові слова, далі ті, кому настав час.
+  List<Word> dueReviews({int limit = reviewSessionSize}) {
+    final pool = {for (final w in reviewPool) w.text: w};
+    final queue = pickDue(_review, pool.keys, _nowMs, limit: limit);
+    return [for (final q in queue) pool[q]!];
+  }
+
+  int get dueReviewCount =>
+      countDue(_review, reviewPool.map((w) => w.text), _nowMs);
+
+  int get reviewsDone => _p.getInt(_k('reviewsDone')) ?? 0;
+  int get reviewsCorrect => _p.getInt(_k('reviewsCorrect')) ?? 0;
+
+  int get matureWords => countMature(_review, 4);
+
+  int _wordsAtLevel(int level) =>
+      _review.values.where((st) => st.level >= level).length;
+
+  /// Слово «тримається» — рівень 3 і вище.
+  int get strongWords => _wordsAtLevel(3);
+
+  /// Відповідь у повторювачі: слово рухається сходами інтервалів.
+  void recordReview(Word word, {required bool known}) {
+    final state = _review;
+    final prev = state[word.text] ?? const ReviewState(0, 0);
+    final level = nextLevel(prev.level, known: known);
+    state[word.text] = ReviewState(level, nextDueMs(level, _nowMs));
+    _p.setString(_k(_reviewKey), encodeReview(state));
+    _p.setInt(_k('reviewsDone'), reviewsDone + 1);
+    if (known) _p.setInt(_k('reviewsCorrect'), reviewsCorrect + 1);
+    addActivity(reviews: 1);
+    notifyListeners();
+  }
+
+  // === 🌿 Хвилинка спокою та спокійний режим ===
+  int get restLimitMinutes => _p.getInt(_k('restLimitMinutes')) ?? 0;
+  set restLimitMinutes(int v) {
+    _p.setInt(_k('restLimitMinutes'), v);
+    notifyListeners();
+  }
+
+  bool get calmMode => _p.getBool(_k('calmMode')) ?? false;
+  set calmMode(bool v) {
+    _p.setBool(_k('calmMode'), v);
+    calmEffects.value = v;
+    notifyListeners();
+  }
+
+  int get restTaken => _p.getInt(_k('restTaken')) ?? 0;
+
+  int _sessionStartMs = 0;
+  int _restSnoozeMs = 0;
+
+  int get _nowMs => DateTime.now().millisecondsSinceEpoch;
+
+  /// Скільки дитина вже в застосунку без перерви.
+  int get sessionMinutes => ((_nowMs - _sessionStartMs) / 60000).clamp(0, 600).round();
+
+  /// Нагадати про перерву: ліміт є, час вийшов, відстрочки немає.
+  bool get restNeeded {
+    if (restLimitMinutes <= 0) return false;
+    final now = _nowMs;
+    if (now < _restSnoozeMs) return false;
+    return (now - _sessionStartMs) ~/ 60000 >= restLimitMinutes;
+  }
+
+  /// Відпочинок завершено: сесія починається заново, нагадування мовчить 5 хв.
+  Future<void> finishRest() async {
+    final now = _nowMs;
+    _sessionStartMs = now;
+    _restSnoozeMs = now + 5 * 60 * 1000;
+    await _p.setInt(_k('restTaken'), restTaken + 1);
+    notifyListeners();
+  }
+
+  /// Відкласти нагадування на 10 хвилин.
+  void snoozeRest() {
+    _restSnoozeMs = _nowMs + 10 * 60 * 1000;
+    notifyListeners();
+  }
+
   // === Для батьків ===
   int get totalLevels => locations.fold(0, (n, l) => n + l.levels.length);
 
@@ -508,8 +714,9 @@ class AppSettings extends ChangeNotifier {
     }
     return base64Url.encode(utf8.encode(jsonEncode({
       'app': 'skladuku',
-      'v': 1,
+      'v': 2,
       'profiles': _p.getString('profiles'),
+      'customPacks': _p.getString('customPacks'),
       'data': data,
     })));
   }
@@ -530,6 +737,10 @@ class AppSettings extends ChangeNotifier {
     final profiles = raw['profiles'];
     if (profiles is String && decodeProfiles(profiles).isNotEmpty) {
       await _p.setString('profiles', profiles);
+    }
+    final packs = raw['customPacks'];
+    if (packs is String && decodeCustomPacks(packs).isNotEmpty) {
+      await _p.setString('customPacks', packs);
     }
     var restored = 0;
     for (final entry in data.entries) {

@@ -1,7 +1,7 @@
 name: skladuku
 description: "Складуки — open-source тренажер читання для дошкільнят."
 publish_to: "none"
-version: 1.8.0+9
+version: 1.9.0+10
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

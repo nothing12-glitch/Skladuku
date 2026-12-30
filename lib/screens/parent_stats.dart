@@ -91,6 +91,42 @@ class ParentStatsScreen extends StatelessWidget {
                   done: s.wordsKnown,
                   total: packWordCount,
                   color: const Color(0xFFE8843C)),
+              _ProgressRow(
+                  emoji: '🔁',
+                  label: 'Повторювач (слів тримається)',
+                  done: s.strongWords,
+                  total: packWordCount,
+                  color: const Color(0xFF5C7CFA)),
+              const SizedBox(height: 18),
+              _GroupTitle('Повторення та відпочинок', scheme: scheme),
+              _StatWrap(items: [
+                _statItem('🔁', ' відповідей у Повторювачі', s.reviewsDone),
+                _statItem('✅', 'вірних відповідей', s.reviewsCorrect),
+                _statItem('⏳', 'слів у черзі на сьогодні', s.dueReviewCount),
+                _statItem('🌳', 'слів на найвищому щаблі', s.matureWords),
+                _statItem('👀', 'перемог «Що зникло?»', s.missingWins),
+                _statItem('💛', 'своїх наборів', s.customPackCount),
+                _statItem('✍️', 'своїх слів', s.customWordTotal),
+                _statItem('🌿', 'хвилинок спокою', s.restTaken),
+                _statItem('🔥', 'днів із повтореннями', s.reviewDays()),
+              ]),
+              Text(
+                s.restLimitMinutes == 0
+                    ? 'Нагадування про перерву вимкнене. Вмикай його, якщо дитина '
+                        'читає довго без паузи.'
+                    : 'Після ${s.restLimitMinutes} хвилин читання совеня запропонує '
+                        'подихати й подивитись у вікно. Дитина може відкласти '
+                        'нагадування — ми не блокуємо екран.',
+                style: TextStyle(
+                    fontSize: 13.5, color: scheme.onSurface.withValues(alpha: 0.75)),
+              ),
+              if (s.calmMode) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'Спокійний режим увімкнено: без різких анімацій і святкових звуків.',
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                ),
+              ],
               const SizedBox(height: 18),
               _GroupTitle('Діти', scheme: scheme),
               for (final p in s.profiles)
@@ -239,6 +275,24 @@ class ParentStatsScreen extends StatelessWidget {
       out.add(const _SuggestionLine(
           emoji: '🧩',
           text: 'Почніть із Таблиці складів: тап на приголосну озвучує весь рядок.'));
+    }
+    if (s.dueReviewCount > 0) {
+      out.add(_SuggestionLine(
+          emoji: '🔁',
+          text: 'У Повторювачі чекає ${s.dueReviewCount} слів. Одне коло — 8 відповідей, '
+              'а повторене тримається в голові довше за нове.'));
+    }
+    if (s.customPackCount == 0) {
+      out.add(const _SuggestionLine(
+          emoji: '💛',
+          text: 'Додайте в «Мої набори» слова вашої родини — імена, улюблені ігри, '
+              'домашніх улюбленців. Повторювач навчить і їх.'));
+    }
+    if (s.textsRead > 6 && s.restLimitMinutes == 0) {
+      out.add(const _SuggestionLine(
+          emoji: '🌿',
+          text: 'У налаштуваннях можна увімкнути хвилинку спокою після кількох '
+              'хвилин читання.'));
     }
     return out;
   }

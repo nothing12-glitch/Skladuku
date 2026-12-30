@@ -36,12 +36,12 @@ void main() {
   });
 
   group('набори слів', () {
-    test('8 наборів по 16 слів', () {
-      expect(wordPacks.length, 8);
+    test('10 наборів по 16 слів', () {
+      expect(wordPacks.length, 10);
       for (final p in wordPacks) {
         expect(p.words.length, 16, reason: p.title);
       }
-      expect(packWordCount, 128);
+      expect(packWordCount, 160);
     });
 
     test('ідентифікатори наборів унікальні', () {
@@ -55,11 +55,11 @@ void main() {
   });
 
   group('читалка', () {
-    test('24 тексти, по 6 на рівень', () {
-      expect(readerTextCount, 24);
+    test('32 тексти, по 8 на рівень', () {
+      expect(readerTextCount, 32);
       expect(readerLevels.length, 4);
       for (final level in readerLevels) {
-        expect(textsOfLevel(level.id).length, 6, reason: level.name);
+        expect(textsOfLevel(level.id).length, 8, reason: level.name);
       }
     });
 
@@ -107,6 +107,7 @@ void main() {
   group('казки', () {
     test('казок стало більше, ідіентифікатори унікальні', () {
       expect(stories.length, 15);
+      expect(nightTaleCount, 8);
       final ids = stories.map((s) => s.id).toList();
       expect(ids.toSet().length, ids.length);
     });

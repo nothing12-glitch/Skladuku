@@ -171,4 +171,64 @@ void main() {
     await s.switchProfile(s.profiles.last.id);
     expect(s.seenVersion, '9.9.9');
   });
+
+
+  test('свій набір потрапляє в повторювач', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await AppSettings.load();
+
+    await s.addCustomPack(
+      title: 'Родина',
+      emoji: '\u{1F3E1}',
+      entries: ['Рикі \u{1F415}', 'рикі', 'бабуся', '42', ''],
+    );
+
+    expect(s.customPackCount, 1);
+    expect(s.customWordTotal, 2, reason: 'дублікати й сміття відсіюються');
+    expect(s.reviewPool.any((w) => w.text == 'рикі'), isTrue);
+
+    s.recordReview(s.customWords.first, known: true);
+    expect(s.reviewsDone, 1);
+    expect(s.reviewsCorrect, 1);
+    expect(s.wordsKnown, 0, reason: 'повторення не зараховується як вивчене слово');
+    expect(s.dueReviewCount, greaterThan(0));
+
+    final again = await AppSettings.load();
+    expect(again.customPackCount, 1);
+    expect(again.reviewsDone, 1);
+  });
+
+  test('резервний код версії 2 повертає свої набори', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await AppSettings.load();
+
+    final pack = await s.addCustomPack(
+      title: 'Двір',
+      emoji: '\u{1F414}',
+      entries: ['курочка \u{1F414}', 'качко-крикня'],
+    );
+    s.markWordKnown('кіт');
+    final code = s.exportCode();
+
+    await s.deleteCustomPack(pack.id);
+    expect(s.customPackCount, 0);
+
+    final restored = await s.importCode(code);
+    expect(restored, greaterThanOrEqualTo(1));
+    expect(s.customPackCount, 1);
+    expect(s.customWordTotal, 2);
+    expect(s.isWordKnown('кіт'), isTrue);
+  });
+
+  test('спокійний режим і ліміт перерви спільні для сім\u2019ї', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await AppSettings.load();
+    s.calmMode = true;
+    s.restLimitMinutes = 20;
+    await s.addProfile('Друга', '\u{1F430}');
+    await s.switchProfile(s.profiles.last.id);
+    expect(s.calmMode, isTrue);
+    expect(s.restLimitMinutes, 20);
+    expect(s.restNeeded, isFalse, reason: 'сесія щойно почалась');
+  });
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// Спокійний режим: менше стрибків, сплесків і звуків.
+final calmEffects = ValueNotifier<bool>(false);
+
 class AppColors {
   static const cream = Color(0xFFFFF8EF);
   static const night = Color(0xFF1A1625);
@@ -88,6 +91,16 @@ class AppTheme {
           textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
         ),
       ),
+      splashFactory: calm ? NoSplash.splashFactory : InkSplash.splashFactory,
+      pageTransitionsTheme: calm
+          ? const PageTransitionsTheme(builders: {
+              TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+              TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+              TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+              TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+              TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+            })
+          : null,
       sliderTheme: SliderThemeData(
         activeTrackColor: AppColors.coral,
         thumbColor: AppColors.coral,

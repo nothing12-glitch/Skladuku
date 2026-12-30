@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data.dart';
+import 'my_packs_screen.dart';
 import '../responsive.dart';
 import '../settings.dart';
 import '../speech.dart';
@@ -53,6 +54,34 @@ class WordPacksScreen extends StatelessWidget {
               crossAxisSpacing: 14,
               childAspectRatio: 0.92,
               children: [
+                if (s.customPackCount > 0)
+                  TapTile(
+                    color: const Color(0xFFE64980),
+                    onTap: () => Navigator.push(context,
+                        MaterialPageRoute(builder: (_) => const MyPacksScreen())),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text('💛', style: TextStyle(fontSize: 40)),
+                          const SizedBox(height: 8),
+                          const Text('Мої набори',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white)),
+                          const SizedBox(height: 4),
+                          Text('${s.customWordTotal} ваших слів',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.92))),
+                        ],
+                      ),
+                    ),
+                  ),
                 for (final p in wordPacks)
                   TapTile(
                     color: packColor(p.id),

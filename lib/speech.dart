@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bundled_voice.dart';
+import 'theme.dart';
 
 class TtsVoice {
   const TtsVoice(this.name, this.locale, this.score);
@@ -282,12 +283,12 @@ class Speech {
   }
 
   static Future<void> playSuccess() async {
-    if (muted.value) return;
+    if (muted.value || calmEffects.value) return;
     await SystemSound.play(SystemSoundType.click);
   }
 
   static Future<void> playError() async {
-    if (muted.value) return;
+    if (muted.value || calmEffects.value) return;
     await SystemSound.play(SystemSoundType.click);
   }
 }

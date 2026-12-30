@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'night_stories_data.dart';
+import 'reader_data.dart';
+import 'screens/library_screen.dart';
 import 'settings.dart';
 import 'stories_data.dart';
 import 'word_packs.dart';
@@ -80,7 +82,8 @@ final achievements = <Achievement>[
   Achievement('library_three', '🗃️', 'Цікавун',
       'Загляни у 3 розділи Бібліотеки', (s) => s.librarySectionsVisited >= 3),
   Achievement('library_all', '📚', 'Усі полиці',
-      'Відкрий усі 11 розділів Бібліотеки', (s) => s.librarySectionsVisited >= 11),
+      'Відкрий усі $librarySectionCount розділів Бібліотеки',
+      (s) => s.librarySectionsVisited >= librarySectionCount),
   Achievement('syllables_500', '📣', 'Диктор', 'Прослухай 500 складів',
       (s) => s.syllablesHeard >= 500),
   Achievement('streak_3', '🔥', 'Три дні', 'Граєш 3 дні поспіль',
@@ -97,7 +100,8 @@ final achievements = <Achievement>[
   Achievement('reader_fifteen', '🏵️', 'Гортач', 'Прочитай 15 текстів',
       (s) => s.textsRead >= 15),
   Achievement('reader_all', '🏛️', 'Уся читалка',
-      'Прочитай усі 24 тексти чотирьох рівнів', (s) => s.textsRead >= 24),
+      'Прочитай усі $readerTextCount текстів чотирьох рівнів',
+      (s) => s.textsRead >= readerTextCount),
   Achievement('wpm_20', '🐢', 'Рівний темп', 'Прочитай текст на 20 сл./хв',
       (s) => s.wpmBest >= 20),
   Achievement('wpm_40', '🐇', 'Швидкий читак', 'Темп читання 40 сл./хв',
@@ -111,7 +115,7 @@ final achievements = <Achievement>[
   Achievement('pack_fifty', '🌻', 'Лексиконосець', 'Вивчи 50 слів із наборів',
       (s) => s.wordsKnown >= 50),
   Achievement('pack_all', '👑', 'Знавець наборів',
-      'Вивчи всі $packWordCount слів восьми наборів',
+      'Вивчи всі $packWordCount слів ${wordPacks.length} наборів',
       (s) => s.wordsKnown >= packWordCount),
   Achievement('two_children', '🧑‍🤝‍🧑', 'Двоє грають', 'Додай другу дитину в профілі',
       (s) => s.profileCount >= 2),
@@ -121,6 +125,35 @@ final achievements = <Achievement>[
       (s) => s.goalReached),
   Achievement('week_full', '📅', 'Тиждень без пропусків',
       'Читай 7 днів поспіль хоча б по слову', (s) => s.weeklyActiveDays >= 7),
+  // === v1.9.0: повторювач, свої набори, пам'ять, відпочинок ===
+  Achievement('review_first', '🔁', 'Перше повторення', 'Повтори перше слово',
+      (s) => s.reviewsDone >= 1),
+  Achievement('review_25', '🧠', 'Пригадувач', 'Відповідай у Повторювачі 25 разів',
+      (s) => s.reviewsDone >= 25),
+  Achievement('review_100', '🗝️', 'Ключ до пам’яті', '100 відповідей у Повторювачі',
+      (s) => s.reviewsDone >= 100),
+  Achievement('review_week', '📆', 'Тиждень повторень',
+      'Повторюй слова 5 днів', (s) => s.reviewDays() >= 5),
+  Achievement('mature_10', '🌳', 'Міцні знання',
+      'Доведи 10 слів до найвищого щабля', (s) => s.matureWords >= 10),
+  Achievement('strong_25', '💪', 'Не забудеш',
+      'Тримай 25 слів на рівні «тримається»', (s) => s.strongWords >= 25),
+  Achievement('missing_first', '👀', 'Пильне око', 'Відгадай, що зникло',
+      (s) => s.missingWins >= 1),
+  Achievement('missing_five', '🔍', 'Шукач', 'Виграй 5 раундів «Що зникло?»',
+      (s) => s.missingWins >= 5),
+  Achievement('missing_20', '🦅', 'Око сови', 'Виграй 20 раундів «Що зникло?»',
+      (s) => s.missingWins >= 20),
+  Achievement('myPack_first', '💛', 'Свій набір',
+      'Склади перший набір своїх слів', (s) => s.customPackCount >= 1),
+  Achievement('myPack_three', '🧺', 'Три полиці',
+      'Збери три власні набори', (s) => s.customPackCount >= 3),
+  Achievement('myPack_words', '✍️', 'Десять своїх слів',
+      'Додай 10 слів у свої набори', (s) => s.customWordTotal >= 10),
+  Achievement('rest_first', '🌿', 'Хвилина для себе',
+      'Зроби першу хвилинку спокою', (s) => s.restTaken >= 1),
+  Achievement('rest_ten', '🧘', 'Умію відпочивати',
+      'Відпочинь 10 разів після читання', (s) => s.restTaken >= 10),
 ];
 
 void checkAchievements(BuildContext context) {

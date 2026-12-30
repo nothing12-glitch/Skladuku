@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,10 +12,13 @@ import '../widgets.dart';
 import 'alphabet_screen.dart';
 import 'achievements_screen.dart';
 import 'library_screen.dart';
+import 'my_packs_screen.dart';
 import 'math_screen.dart';
 import 'profile_screen.dart';
 import 'reader_screen.dart';
 import 'reading_hub.dart';
+import 'rest_screen.dart';
+import 'review_screen.dart';
 import 'settings.dart';
 import 'stories_screen.dart';
 import 'voice_screen.dart';
@@ -27,6 +32,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  Timer? _restTicker;
+
   @override
   void initState() {
     super.initState();
@@ -35,6 +42,16 @@ class _HomeScreenState extends State<HomeScreen> {
       _openShortcut();
       maybeShowWhatsNew(context);
     });
+    // Раз на хвилину перевіряємо, чи настав час на хвилинку спокою.
+    _restTicker = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _restTicker?.cancel();
+    super.dispose();
   }
 
   /// PWA-ярлики з меню встановленого застосунку (?open=reader тощо).
@@ -43,7 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (target == null || target.isEmpty) return;
     final screen = switch (target) {
       'reader' => const ReaderScreen(),
+      'review' => const ReviewScreen(),
       'packs' => const WordPacksScreen(),
+      'myPacks' => const MyPacksScreen(),
       'alphabet' => const AlphabetScreen(),
       'stories' => const StoriesScreen(),
       'library' => const LibraryScreen(),
@@ -164,6 +183,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               ?.copyWith(fontWeight: FontWeight.w900)),
                         const SizedBox(height: 14),
                         _DailyStrip(settings: settings),
+                        if (settings.restNeeded) ...[
+                          const SizedBox(height: 12),
+                          _RestBanner(
+                            minutes: settings.sessionMinutes,
+                            onTap: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => const RestScreen())),
+                          ),
+                        ],
                         const SizedBox(height: 20),
                         if (c.maxWidth >= 680)
                           GridView.count(
@@ -243,6 +270,19 @@ class _HomeScreenState extends State<HomeScreen> {
         stars: s.textsRead,
         dense: dense,
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReaderScreen())),
+      ),
+      _SectionCard(
+        emoji: '🔁',
+        title: 'Повторювач',
+        subtitle: s.dueReviewCount == 0
+            ? 'На сьогодні все повторено'
+            : 'Сьогодні чекає ${s.dueReviewCount} слів',
+        color: const Color(0xFF5C7CFA),
+        stars: 0,
+        badge: s.dueReviewCount == 0 ? '✅' : '🔁 ${s.dueReviewCount}',
+        dense: dense,
+        onTap: () =>
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const ReviewScreen())),
       ),
       _SectionCard(
         emoji: '🎒',
@@ -371,10 +411,12 @@ class _SectionCard extends StatelessWidget {
     required this.stars,
     required this.onTap,
     required this.dense,
+    this.badge,
   });
   final String emoji, title, subtitle;
   final Color color;
   final int stars;
+  final String? badge;
   final VoidCallback onTap;
   final bool dense;
 
@@ -409,17 +451,49 @@ class _SectionCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (stars > 0)
+            if (badge != null || stars > 0)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text('⭐ $stars',
+                child: Text(badge ?? '⭐ $stars',
                     style: const TextStyle(
                         fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Нагадування, що час подбати про оченята.
+class _RestBanner extends StatelessWidget {
+  const _RestBanner({required this.minutes, required this.onTap});
+  final int minutes;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return TapTile(
+      color: AppColors.teal,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            const Text('🌿', style: TextStyle(fontSize: 32)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Ви читаєте вже $minutes хвилин — зробимо хвилинку спокою',
+                style: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w900, color: Colors.white),
+              ),
+            ),
+            const Icon(Icons.self_improvement_rounded, color: Colors.white, size: 26),
           ],
         ),
       ),

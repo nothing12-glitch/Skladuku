@@ -8,8 +8,12 @@ import '../widgets.dart';
 import 'dictionary_screen.dart';
 import 'holidays_screen.dart';
 import 'karaoke_screen.dart';
+import 'missing_screen.dart';
 import 'night_stories_screen.dart';
+import 'math_screen.dart';
+import 'my_packs_screen.dart';
 import 'reader_screen.dart';
+import 'review_screen.dart';
 import 'riddles_screen.dart';
 import 'sound_screen.dart';
 import 'stories_screen.dart';
@@ -17,7 +21,32 @@ import 'tracing_screen.dart';
 import 'twisters_screen.dart';
 import 'word_packs_screen.dart';
 
-const librarySectionCount = 11;
+/// Усі розділи Бібліотеки одним списком — тож лічильник не розходиться.
+class _Section {
+  const _Section(this.id, this.emoji, this.title, this.sub, this.color, this.screen);
+  final String id, emoji, title, sub;
+  final Color color;
+  final Widget screen;
+}
+
+const _sections = <_Section>[
+  ('stories', '📚', 'Казки', 'Читаємо разом', AppColors.sky, StoriesScreen()),
+  ('night', '🌙', 'На ніч', 'Тихі казки перед сном', Color(0xFF5C6BC0), NightStoriesScreen()),
+  ('dictionary', '🖼️', 'Словник', 'Перші слова за категоріями', AppColors.teal, DictionaryScreen()),
+  ('packs', '🎒', 'Набори', '10 світів по 16 слів', Color(0xFFE8843C), WordPacksScreen()),
+  ('reader', '📖', 'Читалка', 'Тексти з питанням на розуміння', Color(0xFF2F9E7E), ReaderScreen()),
+  ('riddles', '❓', 'Загадки', 'Сова загадує — ти відгадуєш', AppColors.grape, RiddlesScreen()),
+  ('twisters', '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, TwistersScreen()),
+  ('holidays', '🎄', 'Свята', 'Різдво, Великдень, Незалежність', Color(0xFFFFA94D), HolidaysScreen()),
+  ('tracing', '✍️', 'Прописи', 'Обводь літери й цифри пальцем', Color(0xFF4DABF7), TracingScreen()),
+  ('karaoke', '🎤', 'Караоке', 'Читай по складах разом із голосом', Color(0xFF20C997), KaraokeScreen()),
+  ('sound', '🎭', 'Голоси', 'Герої та колискова-фон', Color(0xFF9775FA), SoundScreen()),
+  ('review', '🔁', 'Повторювач', 'Слова, які час пригадати', Color(0xFF5C7CFA), ReviewScreen()),
+  ('missing', '👀', 'Що зникло?', "Пам'ять і слова", Color(0xFF9C6ADE), MissingScreen()),
+  ('myPacks', '💛', 'Мої набори', 'Слова вашої родини', Color(0xFFE64980), MyPacksScreen()),
+];
+
+final int librarySectionCount = _sections.length;
 
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});
@@ -25,18 +54,8 @@ class LibraryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cols = gridColumns(context, compact: 1, medium: 2, expanded: 3);
-    final tiles = <Widget>[
-      _tile(context, 'stories', '📚', 'Казки', 'Читаємо разом', AppColors.sky, const StoriesScreen()),
-      _tile(context, 'night', '🌙', 'На ніч', 'Тихі казки перед сном', const Color(0xFF5C6BC0), const NightStoriesScreen()),
-      _tile(context, 'dictionary', '🖼️', 'Словник', 'Перші слова за категоріями', AppColors.teal, const DictionaryScreen()),
-      _tile(context, 'packs', '🎒', 'Набори', '8 світів по 16 слів', const Color(0xFFE8843C), const WordPacksScreen()),
-      _tile(context, 'reader', '📖', 'Читалка', 'Тексти з питанням на розуміння', const Color(0xFF2F9E7E), const ReaderScreen()),
-      _tile(context, 'riddles', '❓', 'Загадки', 'Сова загадує — ти відгадуєш', AppColors.grape, const RiddlesScreen()),
-      _tile(context, 'twisters', '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, const TwistersScreen()),
-      _tile(context, 'holidays', '🎄', 'Свята', 'Різдво, Великдень, Незалежність', const Color(0xFFFFA94D), const HolidaysScreen()),
-      _tile(context, 'tracing', '✍️', 'Прописи', 'Обводь літери й цифри пальцем', const Color(0xFF4DABF7), const TracingScreen()),
-      _tile(context, 'karaoke', '🎤', 'Караоке', 'Читай по складах разом із голосом', const Color(0xFF20C997), const KaraokeScreen()),
-      _tile(context, 'sound', '🎭', 'Голоси', 'Герої та колискова-фон', const Color(0xFF9775FA), const SoundScreen()),
+    final tiles = [for (final t in _sections)
+      _tile(context, t.id, t.emoji, t.title, t.sub, t.color, t.screen),
     ];
 
     return Scaffold(
