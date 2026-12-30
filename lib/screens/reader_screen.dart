@@ -196,7 +196,7 @@ class _ReaderTextScreenState extends State<ReaderTextScreen> {
     if (!_stopwatch.isRunning) _stopwatch.start();
     _stopwatch.stop();
     final minutes = _stopwatch.elapsed.inSeconds / 60;
-    final wpm = minutes <= 0.05 ? 0 : t.wordCount / minutes;
+    final wpm = minutes <= 0.05 ? 0.0 : t.wordCount / minutes;
     final s = context.read<AppSettings>();
     if (wpm > 0 && wpm < 400) s.submitWpm(wpm);
     s.markTextRead(t.id);

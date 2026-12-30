@@ -47,7 +47,7 @@ void main() {
     expect(s.totalStars, 0);
     expect(s.storiesRead, 0);
     expect(s.textsRead, 0);
-    expect(s.dailyGoal, 20, reason: 'мета одна на сімʼю');
+    expect(s.dailyGoal, 20, reason: 'мета одна на сім’ю');
 
     await s.switchProfile('1');
     expect(s.storiesRead, 1);
@@ -162,7 +162,7 @@ void main() {
     expect(s.freshAchievementCount, 0);
   });
 
-  test('seenVersion спільний для всієї сімʼї', () async {
+  test('seenVersion спільний для всієї сім’ї', () async {
     SharedPreferences.setMockInitialValues({});
     final s = await AppSettings.load();
     expect(s.seenVersion, isEmpty);
