@@ -119,7 +119,7 @@ class ParentStatsScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'За тиждень: ${s.weeklyWords} слів, ${s.weeklyTexts} текстів, '
-                '${s.activeDays} активних днів'
+                '${s.weeklyActiveDays} активних днів'
                 '${s.wpmBest > 0 ? ' · найкращий темп ${s.wpmBest.round()} сл./хв' : ''}.',
                 style: TextStyle(
                     fontSize: 13.5, color: scheme.onSurface.withValues(alpha: 0.75)),

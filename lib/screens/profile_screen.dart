@@ -133,7 +133,7 @@ class _ProfileSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'Додали другу дитину — кожна матиме власні зірочки, серійку та прочитані казки.',
+                  'Додайте другу дитину — кожна матиме власні зірочки, серійку та прочитані казки.',
                   style: TextStyle(
                       fontSize: 13,
                       color: AppColors.inkOf(context).withValues(alpha: 0.7)),
@@ -206,6 +206,7 @@ class _ProfileSheet extends StatelessWidget {
         ),
       ),
     );
+    controller.dispose();
   }
 
   Future<void> _confirmDelete(BuildContext context, ChildProfile p) async {

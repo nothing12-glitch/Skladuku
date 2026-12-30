@@ -175,7 +175,7 @@ class _ReaderTextScreenState extends State<ReaderTextScreen> {
     final clean = word.replaceAll(RegExp(r"[^а-яіїєґА-ЯІЇЄҐ'’]"), '');
     if (clean.isEmpty) return;
     final s = context.read<AppSettings>();
-    s.markWordKnown(clean.toLowerCase());
+    s.addWordRead();
     Speech.say(clean, rate: s.speechRate);
   }
 
@@ -214,7 +214,7 @@ class _ReaderTextScreenState extends State<ReaderTextScreen> {
       _picked = i;
       _answered = ok;
     });
-    Speech.say(ok ? 'Правильно! Ти справжній читака.' : 'Спробуй ще раз, перечитай уважно.');
+    Speech.say(ok ? 'Правильно! Ти справжній читак.' : 'Спробуй ще раз, перечитай уважно.');
     if (ok) checkAchievements(context);
   }
 
