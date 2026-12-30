@@ -140,11 +140,11 @@ jobs:
           AAB=$(find dist -type f -name app-release.aab | head -1)
           IPA=$(find dist -type f -name skladuku-unsigned.ipa | head -1)
           if [ -z "$APK" ] || [ -z "$AAB" ] || [ -z "$IPA" ]; then echo "missing build output:"; find dist -type f; exit 1; fi
-          mv "$APK" "dist/skladuku-v${PV}.apk"
-          mv "$AAB" "dist/skladuku-v${PV}.aab"
-          mv "$IPA" "dist/skladuku-v${PV}-unsigned.ipa"
-          rm -rf dist/build
-          ls -lh dist
+          mkdir -p out
+          mv "$APK" "out/skladuku-v${PV}.apk"
+          mv "$AAB" "out/skladuku-v${PV}.aab"
+          mv "$IPA" "out/skladuku-v${PV}-unsigned.ipa"
+          ls -lh out
           echo "value=$PV" >> "$GITHUB_OUTPUT"
 
       - name: Notes from the changelog
@@ -167,5 +167,5 @@ jobs:
           gh release view "$TAG" >/dev/null 2>&1 || \
             gh release create "$TAG" --title "🦉 Складуки $TAG — $SUB" --notes-file /tmp/notes.md
           gh release edit "$TAG" --title "🦉 Складуки $TAG — $SUB" --notes-file /tmp/notes.md
-          gh release upload "$TAG" dist/* --clobber
+          gh release upload "$TAG" out/*.apk out/*.aab out/*.ipa --clobber
           gh release view "$TAG"
