@@ -71,16 +71,21 @@ class _VoiceScreenState extends State<VoiceScreen> {
                                       const SizedBox(height: 6),
                                       Text(Speech.platformHelp,
                                           style: TextStyle(fontSize: 13, color: ink.withValues(alpha: 0.8))),
-                                      if (Speech.bundled.value) ...[
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          '💾 Записаних нейронних фраз і слів: ${Speech.bundledClips.value}',
-                                          style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: ink.withValues(alpha: 0.75)),
-                                        ),
-                                      ],
+                                      ValueListenableBuilder<int>(
+                                        valueListenable: Speech.bundledClips,
+                                        builder: (context, clips, _) => clips == 0
+                                            ? const SizedBox.shrink()
+                                            : Padding(
+                                                padding: const EdgeInsets.only(top: 6),
+                                                child: Text(
+                                                  '💾 Записаних нейронних фраз і слів: $clips',
+                                                  style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w700,
+                                                      color: ink.withValues(alpha: 0.75)),
+                                                ),
+                                              ),
+                                      ),
                                     ],
                                   ),
                                 ),
