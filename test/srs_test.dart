@@ -59,8 +59,8 @@ void main() {
 
     test('нові слова йдуть попереду прострочених', () {
       final state = {
-        'старий': const ReviewState(2, now - 10 * day),
-        'вчасний': const ReviewState(1, now - day),
+        'старий': ReviewState(2, now - 10 * day),
+        'вчасний': ReviewState(1, now - day),
       };
       final queue = pickDue(state, ['вчасний', 'новий', 'старий'], now);
       expect(queue.first, 'новий');

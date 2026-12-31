@@ -100,7 +100,7 @@ class ParentStatsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               _GroupTitle('Повторення та відпочинок', scheme: scheme),
               _StatWrap(items: [
-                _statItem('🔁', ' відповідей у Повторювачі', s.reviewsDone),
+                _statItem('🔁', 'відповідей у Повторювачі', s.reviewsDone),
                 _statItem('✅', 'вірних відповідей', s.reviewsCorrect),
                 _statItem('⏳', 'слів у черзі на сьогодні', s.dueReviewCount),
                 _statItem('🌳', 'слів на найвищому щаблі', s.matureWords),

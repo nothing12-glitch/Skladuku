@@ -8,6 +8,7 @@ import '../settings.dart';
 import '../speech.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import '../word_packs.dart';
 import 'word_packs_screen.dart';
 
 /// Пам'ятні набори — слова, які додали батьки: домашні імена, ласкаві слова,

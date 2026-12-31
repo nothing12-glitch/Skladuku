@@ -10,7 +10,6 @@ import 'holidays_screen.dart';
 import 'karaoke_screen.dart';
 import 'missing_screen.dart';
 import 'night_stories_screen.dart';
-import 'math_screen.dart';
 import 'my_packs_screen.dart';
 import 'reader_screen.dart';
 import 'review_screen.dart';
@@ -30,20 +29,20 @@ class _Section {
 }
 
 const _sections = <_Section>[
-  ('stories', '📚', 'Казки', 'Читаємо разом', AppColors.sky, StoriesScreen()),
-  ('night', '🌙', 'На ніч', 'Тихі казки перед сном', Color(0xFF5C6BC0), NightStoriesScreen()),
-  ('dictionary', '🖼️', 'Словник', 'Перші слова за категоріями', AppColors.teal, DictionaryScreen()),
-  ('packs', '🎒', 'Набори', '10 світів по 16 слів', Color(0xFFE8843C), WordPacksScreen()),
-  ('reader', '📖', 'Читалка', 'Тексти з питанням на розуміння', Color(0xFF2F9E7E), ReaderScreen()),
-  ('riddles', '❓', 'Загадки', 'Сова загадує — ти відгадуєш', AppColors.grape, RiddlesScreen()),
-  ('twisters', '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, TwistersScreen()),
-  ('holidays', '🎄', 'Свята', 'Різдво, Великдень, Незалежність', Color(0xFFFFA94D), HolidaysScreen()),
-  ('tracing', '✍️', 'Прописи', 'Обводь літери й цифри пальцем', Color(0xFF4DABF7), TracingScreen()),
-  ('karaoke', '🎤', 'Караоке', 'Читай по складах разом із голосом', Color(0xFF20C997), KaraokeScreen()),
-  ('sound', '🎭', 'Голоси', 'Герої та колискова-фон', Color(0xFF9775FA), SoundScreen()),
-  ('review', '🔁', 'Повторювач', 'Слова, які час пригадати', Color(0xFF5C7CFA), ReviewScreen()),
-  ('missing', '👀', 'Що зникло?', "Пам'ять і слова", Color(0xFF9C6ADE), MissingScreen()),
-  ('myPacks', '💛', 'Мої набори', 'Слова вашої родини', Color(0xFFE64980), MyPacksScreen()),
+  _Section('stories', '📚', 'Казки', 'Читаємо разом', AppColors.sky, StoriesScreen()),
+  _Section('night', '🌙', 'На ніч', 'Тихі казки перед сном', Color(0xFF5C6BC0), NightStoriesScreen()),
+  _Section('dictionary', '🖼️', 'Словник', 'Перші слова за категоріями', AppColors.teal, DictionaryScreen()),
+  _Section('packs', '🎒', 'Набори', '10 світів по 16 слів', Color(0xFFE8843C), WordPacksScreen()),
+  _Section('reader', '📖', 'Читалка', 'Тексти з питанням на розуміння', Color(0xFF2F9E7E), ReaderScreen()),
+  _Section('riddles', '❓', 'Загадки', 'Сова загадує — ти відгадуєш', AppColors.grape, RiddlesScreen()),
+  _Section('twisters', '👅', 'Скоромовки', 'Тренуємо язичок', AppColors.coral, TwistersScreen()),
+  _Section('holidays', '🎄', 'Свята', 'Різдво, Великдень, Незалежність', Color(0xFFFFA94D), HolidaysScreen()),
+  _Section('tracing', '✍️', 'Прописи', 'Обводь літери й цифри пальцем', Color(0xFF4DABF7), TracingScreen()),
+  _Section('karaoke', '🎤', 'Караоке', 'Читай по складах разом із голосом', Color(0xFF20C997), KaraokeScreen()),
+  _Section('sound', '🎭', 'Голоси', 'Герої та колискова-фон', Color(0xFF9775FA), SoundScreen()),
+  _Section('review', '🔁', 'Повторювач', 'Слова, які час пригадати', Color(0xFF5C7CFA), ReviewScreen()),
+  _Section('missing', '👀', 'Що зникло?', "Пам'ять і слова", Color(0xFF9C6ADE), MissingScreen()),
+  _Section('myPacks', '💛', 'Мої набори', 'Слова вашої родини', Color(0xFFE64980), MyPacksScreen()),
 ];
 
 final int librarySectionCount = _sections.length;

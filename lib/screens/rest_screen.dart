@@ -50,7 +50,6 @@ class _RestScreenState extends State<RestScreen> {
   }
 
   void _run() {
-    final s = context.read<AppSettings>();
     Speech.say(_phases[_phase].$1, rate: 0.32);
     _timer?.cancel();
     _timer = Timer(Duration(milliseconds: _phases[_phase].$2), () {

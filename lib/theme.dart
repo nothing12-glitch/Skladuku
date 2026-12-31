@@ -29,10 +29,10 @@ class AppColors {
 }
 
 class AppTheme {
-  static ThemeData light() => _build(Brightness.light);
-  static ThemeData dark() => _build(Brightness.dark);
+  static ThemeData light({bool calm = false}) => _build(Brightness.light, calm);
+  static ThemeData dark({bool calm = false}) => _build(Brightness.dark, calm);
 
-  static ThemeData _build(Brightness b) {
+  static ThemeData _build(Brightness b, bool calm) {
     const seed = AppColors.coral;
     final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: b);
     final darkSurface = b == Brightness.dark ? const Color(0xFF1A1625) : null;
