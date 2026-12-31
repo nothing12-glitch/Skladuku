@@ -168,8 +168,19 @@ jobs:
 
       - name: Show what changed
         run: |
+          set -e
           echo "clips: $(ls assets/voice/*.mp3 assets/voice/*.m4a 2>/dev/null | wc -l)"
           du -sh assets/voice
+          python3 - <<'PY'
+          import json, os, sys
+          m = json.load(open('assets/voice/manifest.json', encoding='utf-8'))
+          if len(m) < 1000:
+              sys.exit(f'manifest has only {len(m)} keys — looks like a broken run')
+          gone = [k for k, v in m.items() if not os.path.exists(os.path.join('assets/voice', v))]
+          if gone:
+              sys.exit(f'{len(gone)} manifest entries point at missing files, e.g. {gone[0]}')
+          print('manifest ok:', len(m), 'clips on disk')
+          PY
 
       - name: Commit bundled voice
         run: |
