@@ -54,8 +54,7 @@ class BundledVoice {
     if (_map.isEmpty) return false;
     final file = _map[voiceKey(text)];
     if (file == null) return false;
-    await _play(file, rate);
-    return true;
+    return _play(file, rate);
   }
 
   /// Речення цілком у базі немає — збираємо його з відомих нейронних слів.
@@ -73,26 +72,30 @@ class BundledVoice {
     }
     if (files.isEmpty || files.length > 9) return false;
     final turn = ++_turn;
-    for (final file in files) {
+    for (var i = 0; i < files.length; i++) {
       if (turn != _turn) return true;
-      await _play(file, rate);
+      // Перший кліп не зайшов — нехай цілу фразу каже системний голос;
+      // якщо зірвалося десь посередині, повторно говорити вже пізно.
+      if (!await _play(files[i], rate)) return i > 0;
       await Future<void>.delayed(const Duration(milliseconds: 70));
     }
     return true;
   }
 
-  Future<void> _play(String file, double rate) async {
+  Future<bool> _play(String file, double rate) async {
     final player = await _ensurePlayer();
     final done = _done = Completer<void>();
     final factor = (rate / bakedRate).clamp(0.82, 1.45).toDouble();
-    // Підписка створюється до play(): подія завершення не губиться, а
-    // timeout() страховий — раптом браузер чи пристрій її не надішле.
-    final finished = player.onPlayerComplete.first;
     try {
+      // Підписка створюється до play(): подія завершення не губиться, а
+      // timeout() страховий — раптом браузер чи пристрій її не надішле.
+      final finished = player.onPlayerComplete.first;
       await player.setPlaybackRate(factor);
       await player.play(AssetSource('voice/$file'));
       await Future.any<void>([done.future, finished.timeout(const Duration(seconds: 20))]);
+      return true;
     } catch (_) {
+      return false;
     } finally {
       if (identical(_done, done)) _done = null;
       if (!done.isCompleted) done.complete();
