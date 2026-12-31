@@ -19,6 +19,11 @@ jobs:
       - name: Install edge-tts
         run: pip install edge-tts
 
+      - name: Install ffmpeg for the AAC pass
+        run: |
+          command -v ffmpeg && exit 0
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg || echo "no ffmpeg, mp3 it is"
+
       - name: Generate bundled voice for ALL content
         run: |
           python3 - <<'PY'
@@ -26,10 +31,12 @@ jobs:
           from pathlib import Path
           import edge_tts
 
-          VOICE = 'uk-UA-PolinaNeural'
+          # Два справжні нейронні голоси: хлопчик чує й чоловіка, а не
+          # одну жінку з відтвореним на ±6 Гц «тембром».
+          VOICES = {'polina': 'uk-UA-PolinaNeural', 'ostap': 'uk-UA-OstapNeural'}
           OUT = 'assets/voice'
           os.makedirs(OUT, exist_ok=True)
-          for f in glob.glob(os.path.join(OUT, '*.mp3')):
+          for f in glob.glob(os.path.join(OUT, '*.mp3')) + glob.glob(os.path.join(OUT, '*.m4a')):
               os.unlink(f)
 
           CYR_LETTERS = re.compile(r'[а-яіїєґ]')
@@ -54,15 +61,17 @@ jobs:
                   return None
               return k
 
-          phrases = {}
+          items = {}
 
-          def add(s, pitch=1.0, override=False):
+          def add(s, voice='polina', override=False):
               s = s.replace("\\'", "'").strip()
               k = key_of(s)
               if not k:
                   return
-              if override or k not in phrases:
-                  phrases[k] = (s, pitch)
+              if voice not in VOICES:
+                  voice = 'polina'
+              if override or k not in items:
+                  items[k] = (s, voice)
 
           for p in sorted(Path('lib').rglob('*.dart')):
               txt = p.read_text(encoding='utf-8')
@@ -76,44 +85,90 @@ jobs:
                   if parts:
                       add(''.join(parts), override=True)
 
-          # тембри героїв казок «На ніч»
+          # Голоси героїв казок «На ніч»
           night = Path('lib/night_stories_data.dart')
           if night.exists():
               src = night.read_text(encoding='utf-8')
-              timbre = {m.group(1): float(m.group(4)) for m in re.finditer(
-                  r"const (\w+) = Speaker\('([^']*)', '([^']*)', ([\d.]+)\)", src)}
+              cast = {m.group(1): (m.group(5) or 'polina') for m in re.finditer(
+                  r"const (\w+) = Speaker\('([^']*)', '([^']*)', ([\d.]+)(?:,\s*'(\w+)')?\)", src)}
               for m in re.finditer(r"Line\((\w+), '((?:[^'\\]|\\.)*)'\)", src):
-                  add(m.group(2), timbre.get(m.group(1), 1.0), override=True)
+                  add(m.group(2), cast.get(m.group(1), 'polina'), override=True)
 
-          # тембри героїв у розділі «Голоси»
+          # Голоси героїв у розділі «Голоси»
           sound = Path('lib/screens/sound_screen.dart')
           if sound.exists():
               src = sound.read_text(encoding='utf-8')
-              for m in re.finditer(r"_Hero\('([^']*)', '([^']*)', ([\d.]+), '((?:[^'\\]|\\.)*)'\)", src):
-                  add(m.group(4), float(m.group(3)), override=True)
+              for m in re.finditer(
+                      r"_Hero\('([^']*)', '([^']*)', ([\d.]+), '((?:[^'\\]|\\.)*)'(?:,\s*'(\w+)')?\)", src):
+                  add(m.group(4), m.group(5) or 'polina', override=True)
+
+          # Кожне слово з фрази — ще й окремо: з таких цеглинок застосунок
+          # збирає речення, яких у базі цілком немає («Привіт, Марічко!»).
+          # Поодинокі слова завжди жіночі: чоловічий голос лишається для
+          # цілих реплік героїв-чоловіків.
+          for k in list(items):
+              for tok in k.split(' '):
+                  if len(tok) >= 2:
+                      add(tok.strip("-' "), 'polina')
 
           manifest = {}
+          fails = []
           sem = asyncio.Semaphore(8)
+
           async def gen(i, item):
-              k, (text, pitch) = item
+              k, (text, voice) = item
               fn = f'{i:04d}.mp3'
-              hz = int(round((pitch - 1.0) * 40))
               async with sem:
-                  await edge_tts.Communicate(text, VOICE, rate='-10%', pitch=f'{hz:+d}Hz').save(os.path.join(OUT, fn))
+                  for attempt in range(3):
+                      try:
+                          await edge_tts.Communicate(
+                              text, VOICES[voice], rate='+0%').save(os.path.join(OUT, fn))
+                          break
+                      except Exception as exc:
+                          if attempt == 2:
+                              fails.append(f'{k}: {exc!r}')
+                              return
+                          await asyncio.sleep(2 * (attempt + 1))
               manifest[k] = fn
 
           async def main():
-              await asyncio.gather(*(gen(i, it) for i, it in enumerate(sorted(phrases.items()))))
+              await asyncio.gather(*(gen(i, it) for i, it in enumerate(sorted(items.items()))))
           asyncio.run(main())
+
+          # 3.7 тисяч кліпів у mp3 — це більше 60 МБ. AAC 32 кбіт mono 24 кГц
+          # важить удвічі менше і однаково грає на веб, Android та iOS.
+          import shutil, subprocess
+          if shutil.which('ffmpeg'):
+              packed = {}
+              for k, fn in manifest.items():
+                  src = os.path.join(OUT, fn)
+                  dst = src[:-4] + '.m4a'
+                  r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
+                                      '-i', src, '-c:a', 'aac', '-b:a', '32k', '-ac', '1', dst])
+                  if r.returncode == 0 and os.path.getsize(dst) > 0:
+                      os.unlink(src)
+                      packed[k] = fn[:-4] + '.m4a'
+                  else:
+                      packed[k] = fn
+              manifest = packed
+          else:
+              print('ffmpeg is not on the runner — keeping mp3')
 
           with open(os.path.join(OUT, 'manifest.json'), 'w', encoding='utf-8') as f:
               json.dump(manifest, f, ensure_ascii=False, indent=0)
-          print('generated', len(manifest), 'phrases')
+
+          short = sum(1 for k in manifest if len(k) <= 2)
+          male = sum(1 for k in manifest if items[k][1] == 'ostap')
+          mb = sum(os.path.getsize(os.path.join(OUT, v)) for v in manifest.values()) / 1e6
+          print('generated', len(manifest), 'of', len(items), 'clips in %.1f MB' % mb,
+                '| male', male, '| syllables', short, '| failed', len(fails))
+          for line in fails[:20]:
+              print('FAIL', line)
           PY
 
       - name: Show what changed
         run: |
-          echo "mp3 files: $(ls assets/voice/*.mp3 | wc -l)"
+          echo "clips: $(ls assets/voice/*.mp3 assets/voice/*.m4a 2>/dev/null | wc -l)"
           du -sh assets/voice
 
       - name: Commit bundled voice
@@ -121,5 +176,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f assets/voice
-          git commit -m "Bundle full Ukrainian voice (читалка, набори, казки)" || echo "nothing to commit"
+          git commit -m "Bundle Ukrainian neural voice (два голоси, природний темп)" || echo "nothing to commit"
           git push origin "HEAD:${GITHUB_REF_NAME}"

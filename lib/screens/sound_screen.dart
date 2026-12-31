@@ -6,20 +6,21 @@ import '../speech.dart';
 import '../theme.dart';
 
 class _Hero {
-  const _Hero(this.emoji, this.name, this.pitch, this.line);
+  const _Hero(this.emoji, this.name, this.pitch, this.line, [this.voice = 'polina']);
   final String emoji;
   final String name;
   final double pitch;
   final String line;
+  final String voice;
 }
 
 const _heroes = <_Hero>[
   _Hero('🦉', 'Совеня', 1.2, 'Привіт! Я совеня. Читаємо разом?'),
-  _Hero('🌙', 'Місяць', 0.9, 'Добрий вечір. Я світитиму тобі у снах.'),
+  _Hero('🌙', 'Місяць', 0.9, 'Добрий вечір. Я світитиму тобі у снах.', 'ostap'),
   _Hero('🐝', 'Бджілка', 1.3, 'Дж-дж-дж! Я принесла солодкий мед.'),
   _Hero('🐰', 'Зайчик', 1.15, 'Стриб-стриб! Знайди мою літеру!'),
   _Hero('👩', 'Мама', 1.05, 'Спи, моє сонечко. Я поруч.'),
-  _Hero('🌬️', 'Вітер', 0.9, 'Ш-ш-ш… я підхоплю твій листочок.'),
+  _Hero('🌬️', 'Вітер', 0.9, 'Ш-ш-ш… я підхоплю твій листочок.', 'ostap'),
 ];
 
 class SoundScreen extends StatefulWidget {

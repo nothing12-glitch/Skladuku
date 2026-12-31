@@ -7,12 +7,12 @@
 | Платформа | Файл |
 | --- | --- |
 | 🌐 Веб / PWA | <https://nothing12-glitch.github.io/Skladuku/> — «Встановити» з браузера |
-| 🤖 Android | [`skladuku-v1.9.0.apk`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.9.0/skladuku-v1.9.0.apk) |
-| 🛒 Play Store | [`skladuku-v1.9.0.aab`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.9.0/skladuku-v1.9.0.aab) — завантажити у Google Play Console |
-| 🍎 iOS | [`skladuku-v1.9.0-unsigned.ipa`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.9.0/skladuku-v1.9.0-unsigned.ipa) — підписати й поставити через AltServer / Xcode |
+| 🤖 Android | [`skladuku-v1.10.0.apk`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.10.0/skladuku-v1.10.0.apk) |
+| 🛒 Play Store | [`skladuku-v1.10.0.aab`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.10.0/skladuku-v1.10.0.aab) — завантажити у Google Play Console |
+| 🍎 iOS | [`skladuku-v1.10.0-unsigned.ipa`](https://github.com/nothing12-glitch/Skladuku/releases/download/v1.10.0/skladuku-v1.10.0-unsigned.ipa) — підписати й поставити через AltServer / Xcode |
 
 Усі файли та нотатки — на сторінці
-[Release v1.9.0](https://github.com/nothing12-glitch/Skladuku/releases/tag/v1.9.0).
+[Release v1.10.0](https://github.com/nothing12-glitch/Skladuku/releases/tag/v1.10.0).
 
 ## Можливості
 - 🧒 Кілька дітей в одному застосунку: профілі з власним прогресом, серійкою та
@@ -85,14 +85,14 @@ python3 tool/gen_icons.py all      # web + android (+ ios, якщо згенер
 `CHANGELOG.md`; workflow **Verify** падає, якщо вони різняться.
 
 ```bash
-# приклад: реліз 1.9.0
-git tag v1.9.0 && git push origin refs/tags/v1.9.0:refs/tags/v1.9.0   # створить Release і прикріпить додатки
+# приклад: реліз 1.10.0
+git tag v1.10.0 && git push origin refs/tags/v1.10.0:refs/tags/v1.10.0   # створить Release і прикріпить додатки
 ```
 Якщо тег уже існує, а треба перевипустити файли (наприклад, після правки
 `release.yml`), запустіть **Release Apps** через `workflow_dispatch` з полем `tag`
 — він збере код із тега, а логіку візьме з `main`:
 ```bash
-gh workflow run release.yml --ref main -f tag=v1.9.0
+gh workflow run release.yml --ref main -f tag=v1.10.0
 ```
 Новий текст у `lib/` потребує оновленого вбудованого голосу: запустіть
 **Bundle Ukrainian Voice** — він перегенерує `assets/voice` і зробить коміт.

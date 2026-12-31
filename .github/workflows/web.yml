@@ -28,6 +28,22 @@ jobs:
           git checkout -- web/
       - run: flutter pub get
       - run: flutter build web --release --base-href /Skladuku/
+      - name: Keep 26 MB of voice clips out of the service worker precache
+        run: |
+          set -e
+          node - <<'JS'
+          const fs = require('fs');
+          const p = 'build/web/flutter_service_worker.js';
+          if (!fs.existsSync(p)) { console.log('no service worker generated'); process.exit(0); }
+          const lines = fs.readFileSync(p, 'utf8').split('\n');
+          if (lines.length < 20) { console.log('unexpected sw layout, leaving it alone'); process.exit(0); }
+          const kept = lines.filter((l) => !/"assets(?:%2F|\/)voice(?:%2F|\/)/.test(l));
+          if (!kept.some((l) => l.includes('resources'))) { console.log('no resources block found'); process.exit(1); }
+          fs.writeFileSync(p, kept.join('\n'));
+          console.log('precached voice clips removed:', lines.length - kept.length);
+          JS
+          left=$(grep -c 'assets%2Fvoice%2F\|assets/voice/' build/web/flutter_service_worker.js || true)
+          echo "voice entries left in precache: $left"
       - name: Assert the deployed site keeps its branding
         run: |
           set -e

@@ -3,23 +3,28 @@
 library;
 
 class Speaker {
-  const Speaker(this.emoji, this.name, this.pitch);
+  const Speaker(this.emoji, this.name, this.pitch, [this.voice = 'polina']);
   final String emoji;
   final String name;
+
+  /// Для системного TTS: нейронні кліпи вже записані своїм голосом.
   final double pitch;
+
+  /// Який edge-tts голос залучити: polina (жіночий) або ostap (чоловічий).
+  final String voice;
 }
 
 const owl = Speaker('🦉', 'Совеня', 1.2);
-const moon = Speaker('🌙', 'Місяць', 0.9);
+const moon = Speaker('🌙', 'Місяць', 0.9, 'ostap');
 const bee = Speaker('🐝', 'Бджілка', 1.3);
 const flower = Speaker('🌸', 'Квітка', 1.1);
 const bunny = Speaker('🐰', 'Зайчик', 1.15);
 const star = Speaker('⭐', 'Зірочка', 1.35);
 const mom = Speaker('👩', 'Мама', 1.05);
 const kid = Speaker('🧒', 'Малюк', 1.2);
-const wind = Speaker('🌬️', 'Вітер', 0.9);
+const wind = Speaker('🌬️', 'Вітер', 0.9, 'ostap');
 const leaf = Speaker('🍃', 'Листочок', 1.25);
-const narr = Speaker('🌌', '', 1.0);
+const narr = Speaker('🌌', '', 1.0, 'ostap');
 
 class Line {
   const Line(this.speaker, this.text);

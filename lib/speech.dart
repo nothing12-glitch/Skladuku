@@ -50,6 +50,7 @@ class Speech {
   static final ValueNotifier<double> rate = ValueNotifier<double>(0.42);
   static final ValueNotifier<double> pitch = ValueNotifier<double>(1.0);
   static final ValueNotifier<bool> bundled = ValueNotifier<bool>(false);
+  static final ValueNotifier<int> bundledClips = ValueNotifier<int>(0);
 
   static bool get ready => _ready;
   static bool get ukAvailable => bundled.value || voices.value.any((v) => v.isUk);
@@ -102,6 +103,7 @@ class Speech {
 
     await BundledVoice.instance.load();
     bundled.value = BundledVoice.instance.available;
+    bundledClips.value = BundledVoice.instance.count;
 
     await _tts.awaitSpeakCompletion(true);
     _tts.setCompletionHandler(() => _finish());
@@ -258,6 +260,7 @@ class Speech {
       return;
     }
     if (await BundledVoice.instance.tryPlay(text, rate: r)) return;
+    if (await BundledVoice.instance.tryPlayWords(text, rate: r)) return;
     await stop();
     try {
       await _tts.setSpeechRate(r);

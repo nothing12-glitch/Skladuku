@@ -111,16 +111,18 @@ class _WordCardState extends State<_WordCard> {
       Speech.say(s, rate: context.read<AppSettings>().speechRate);
 
   Future<void> _tapSyllable(int i) async {
-    await _say(widget.word.syllables[i]);
-    if (!mounted) return;
-    context.read<AppSettings>().addSyllablesHeard(1);
     setState(() => _tapped.add(i));
-    if (_tapped.length == widget.word.syllables.length) await _finish();
+    context.read<AppSettings>().addSyllablesHeard(1);
+    await _say(widget.word.text);
+    if (!mounted) return;
+    if (_tapped.length == widget.word.syllables.length) {
+      await _finish(speak: false);
+    }
   }
 
-  Future<void> _finish() async {
+  Future<void> _finish({bool speak = true}) async {
     if (!mounted) return;
-    await _say(widget.word.text);
+    if (speak) await _say(widget.word.text);
     if (!mounted || _done) return;
     setState(() => _done = true);
     context.read<AppSettings>().addWordRead();

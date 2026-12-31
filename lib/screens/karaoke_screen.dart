@@ -48,27 +48,25 @@ class _KaraokeScreenState extends State<KaraokeScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     final w = _words[_index];
+    final speaking = Speech.say(w.word, rate: 0.4);
+    final step = Speech.estimateMs(w.word, 0.4) ~/ w.syllables.length;
+    await Future<void>.delayed(const Duration(milliseconds: 260));
     for (var i = 0; i < w.syllables.length; i++) {
       if (!mounted) return;
       setState(() {
         _active = i;
         _whole = false;
       });
-      await Speech.say(w.syllables[i], rate: 0.32);
-      if (!mounted) return;
-      await Future<void>.delayed(const Duration(milliseconds: 220));
+      await Future<void>.delayed(Duration(milliseconds: step));
     }
     if (!mounted) return;
     setState(() {
       _active = -1;
       _whole = true;
     });
-    await Speech.say(w.word, rate: 0.4);
+    await speaking;
     if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _whole = false;
-    });
+    setState(() => _busy = false);
   }
 
   void _go(int d) {
