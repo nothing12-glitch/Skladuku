@@ -64,7 +64,10 @@ jobs:
           items = {}
 
           def add(s, voice='polina', override=False):
-              s = s.replace("\\'", "'").strip()
+              # У вихідному коді escape-послідовності — це два символи; без
+              # розпакування з'являються ключі на кшталт «nвсі» (з '\nвсі').
+              s = (s.replace('\\n', ' ').replace('\\r', ' ').replace('\\t', ' ')
+                    .replace("\\'", "'").replace('\\"', '"').replace('\\\\', ' ').strip())
               k = key_of(s)
               if not k:
                   return
